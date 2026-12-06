@@ -605,6 +605,13 @@ to:
 
 **https://mail.hopecc.org.uk:2096/**
 
+**The easy way in:** there's a **"Staff email"** link (with a small
+envelope) at the bottom of every page of the website, in the footer's
+"More" list. It opens this same login page in a new tab, so nobody needs
+to remember the address or keep a bookmark on each device. The link only
+opens the login page — the mailbox password is still needed, so it's
+safe to have on the site.
+
 Log in with:
 
 - **Username:** the full email address — `info@hopecc.org.uk`
@@ -701,7 +708,8 @@ so they can report it to NetNerd.
 | The church logo (menu bar and footer) | `public/images/hope-logo-white.svg` — one file for both; see "14. The church logo" above before replacing it |
 | Tab icon / link-preview picture       | Not a text or photo edit — see the note above, and ask your technical volunteer |
 | Why does hopecc.org.uk look different than before? | Not a text or photo edit — see "A note on the website's actual address" above |
-| Checking the church's email inbox (webmail)         | Not a text or photo edit — see "A note on checking the church's email (webmail)" above |
+| Checking the church's email inbox (webmail)         | Not a text or photo edit — use the **Staff email** link at the bottom of any page, or see "A note on checking the church's email (webmail)" above |
+| The "Staff email" link in the footer | `Footer.astro` — search `EDIT: staff email` |
 | Setting up/managing an email account, changing a password | Not a text or photo edit — see "A note on managing email accounts (cPanel)" above |
 | Cancelling or renewing the old NetNerd hosting | Not a text or photo edit — read "Important: the church's email still lives with NetNerd" above first |
 | Why did email stop arriving for a few days in September 2026? | Not a text or photo edit — see "A note on a spell of missing emails (September 2026)" above |

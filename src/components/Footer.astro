@@ -15,6 +15,7 @@
 //   • Menu links (Navigate)    → search "EDIT: navigate links"
 //   • Safeguarding/Privacy/
 //     social media links       → search "EDIT: more links"
+//   • "Staff email" link       → search "EDIT: staff email"
 //   • Copyright line at the
 //     very bottom              → search "EDIT: copyright line"
 //
@@ -103,6 +104,32 @@ const missionEnabled = isPageEnabled('mission-overview');
             href="https://www.youtube.com/@hopecommunitychurch328/featured"
             target="_blank"
             rel="noopener">YouTube</a>
+        </li>
+        <!-- EDIT: staff email — shortcut to the church's webmail login, so
+             church staff can check email from any device without a bookmark.
+             It only opens the login page; a mailbox password is still needed. -->
+        <li>
+          <a
+            href="https://mail.hopecc.org.uk:2096/"
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            class="footer-staff-link"
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              ><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 6-10 7L2 6"
+              ></path></svg
+            >
+            Staff email
+          </a>
         </li>
       </ul>
     </div>
@@ -222,6 +249,13 @@ const missionEnabled = isPageEnabled('mission-overview');
 
   .footer-links a:hover {
     color: #ffffff;
+  }
+
+  /* EDIT: staff email — lines the small envelope icon up with the words */
+  .footer-staff-link svg {
+    display: inline;
+    vertical-align: -2px;
+    margin-right: 6px;
   }
 
   /* Bottom bar */
