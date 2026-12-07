@@ -431,6 +431,48 @@ the website need changing: search `EDIT: calendar` in
 **`src/pages/whats-on.astro`** — the address appears in three places there,
 and the note explains each one.
 
+### 16. Christmas at Hope (the seasonal Christmas look)
+
+Every December the website can put on a Christmas look: a banner with
+twinkling fairy lights under the menu bar on every page (naming the next
+Christmas service), gentle snow over the dark parts of the site, and a big
+**"Christmas at Hope"** section on the homepage and on What's On, with a
+countdown to the next service, "Add to calendar" buttons and the flyer.
+
+**It switches itself on and off.** You don't need to remember to take it
+down:
+
+- each service disappears from the site by itself once it has finished;
+- after the last one, a "thank you / Happy New Year" message shows instead;
+- on the **"Show until"** date, everything Christmas disappears and the
+  site looks exactly as it did before.
+
+**To change anything** — a time, the wording, the flyer, the dates — go to
+`/admin` and open **"Christmas at Hope"**. Change it, press **Publish**,
+and the site updates in about a minute. (Or edit
+`src/data/christmas.json` by hand.)
+
+**To take it all down early**, untick **"Switched on"** in that screen and
+press **Publish**.
+
+**Next Christmas:** open the same screen, change the dates, update the
+services (the day of the week and "4pm"-style wording are worked out for
+you), upload the new flyer, make sure **"Switched on"** is ticked, and
+publish. It will appear on the **"Show from"** date by itself.
+
+A few things worth knowing:
+
+- Visitors can turn the snow off for themselves with the small **❄**
+  button on the banner. Anyone whose phone or computer asks for "reduce
+  motion" never sees the snow or any movement at all. The snow never falls
+  on the Safeguarding or Privacy pages.
+- The flyer should be a landscape picture. Please also fill in **"Flyer
+  description"** with what the flyer says — that's what blind visitors'
+  screen readers read out.
+- The Sunday 10:30 service listed under "Regular Services" isn't changed
+  by any of this — if a Christmas service replaces it, mention that in the
+  service's description.
+
 ---
 
 ## A note on switching whole pages on or off
@@ -700,6 +742,7 @@ so they can report it to NetNerd.
 | Safeguarding PDF                      | `safeguarding.astro` (and add the new file to `public/documents/`) |
 | Facebook/YouTube links                | `Footer.astro`, `contact.astro`, `whats-on.astro`, `watch-listen.astro` |
 | Room hire checklist                   | `contact.astro`                                                 |
+| Christmas banner, snow and the "Christmas at Hope" section | `/admin` → **"Christmas at Hope"** (or `src/data/christmas.json`); it switches itself off after the "Show until" date — see "16." above |
 | Events on the What's On calendar      | Not a website edit — add them in the `diary@hopecc.org.uk` Google Calendar; see "15." above |
 | Contact page's Bible verse             | `contact.astro` — search `EDIT: verse line`                    |
 | Mission page wing labels (India/Romania) | `MissionAtmosphere.astro` — search `EDIT: wing text`          |

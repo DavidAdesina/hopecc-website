@@ -3,7 +3,8 @@
 # SCOPE (agreed Day 5): "Core" — only the frequently-changing content is
 # editable here: service times, activity cards, gallery/carousel photos,
 # mission stats, and prayer points — plus, since Sept 2026, the
-# "Show/Hide Pages" switches (page_visibility, at the bottom). Everything
+# "Show/Hide Pages" switches (page_visibility), and since Dec 2026 the
+# seasonal "Christmas at Hope" settings (christmas, at the bottom). Everything
 # else (hero text, contact details, page copy, form fields, etc.) stays a
 # direct code edit via the EDIT: comment convention — see
 # MAINTENANCE-GUIDE.md.
@@ -291,3 +292,104 @@ collections:
                   required: false,
                   hint: 'Leave this blank to use the standard message ("We''re updating this page and it''ll be back soon..."). Only fill this in if you want visitors to see something more specific instead — for example, a reason, or roughly when it will be back.',
                 }
+
+  # Added December 2026. One file, src/data/christmas.json, read only by
+  # src/lib/christmas.js. Dates are UK time. The site switches the Christmas
+  # look on and off by itself between "showFrom" and "showUntil", and hides
+  # each service once it has finished — see that file's header comment.
+  - name: christmas
+    label: 'Christmas at Hope'
+    description: 'The Christmas banner, snow and "Christmas at Hope" section on the homepage and What''s On. It appears and disappears BY ITSELF between the two dates below, and each service drops off by itself once it has finished — nobody has to remember to take it down. Next year: update the dates, services and flyer here, and it will come back on its own.'
+    files:
+      - name: christmas
+        label: 'Christmas season settings and services'
+        file: src/data/christmas.json
+        fields:
+          - {
+              label: 'Switched on',
+              name: 'enabled',
+              widget: boolean,
+              default: true,
+              hint: 'Untick to take everything Christmas off the website straight away (about a minute after you press Publish). Leave it ticked to let the dates below do the work.',
+            }
+          - {
+              label: 'Show from',
+              name: 'showFrom',
+              widget: datetime,
+              format: 'YYYY-MM-DD',
+              date_format: 'D MMMM YYYY',
+              time_format: false,
+              hint: 'The Christmas look appears at the start of this day.',
+            }
+          - {
+              label: 'Show until',
+              name: 'showUntil',
+              widget: datetime,
+              format: 'YYYY-MM-DD',
+              date_format: 'D MMMM YYYY',
+              time_format: false,
+              hint: 'Everything Christmas disappears at the START of this day (so 6 January means it shows up to the end of 5 January).',
+            }
+          - { label: 'Heading', name: 'title', widget: string, default: 'Christmas at Hope' }
+          - { label: 'Welcome line under the heading', name: 'intro', widget: text, required: false }
+          - {
+              label: 'Services',
+              name: 'events',
+              widget: list,
+              summary: '{{title}} — {{start}}',
+              hint: 'In date order is nicest, but the site sorts them anyway.',
+              fields:
+                [
+                  { label: 'Name', name: 'title', widget: string },
+                  {
+                    label: 'Starts',
+                    name: 'start',
+                    widget: datetime,
+                    format: 'YYYY-MM-DD[T]HH:mm',
+                    date_format: 'D MMMM YYYY',
+                    time_format: 'HH:mm',
+                    hint: 'Date and start time (UK time). The day of the week and the "4pm" wording are worked out from this automatically.',
+                  },
+                  {
+                    label: 'Roughly how long (hours)',
+                    name: 'hours',
+                    widget: number,
+                    value_type: float,
+                    min: 0.5,
+                    step: 0.5,
+                    default: 1.5,
+                    hint: 'Only used to decide when this service disappears from the site, and for "Add to calendar".',
+                  },
+                  { label: 'Short description', name: 'description', widget: string, required: false },
+                ],
+            }
+          - {
+              label: 'Message after the last service',
+              name: 'afterMessage',
+              widget: text,
+              required: false,
+              hint: 'Shown instead of the services once they have all passed, until the "Show until" date.',
+            }
+          - {
+              label: 'Flyer image',
+              name: 'flyer',
+              widget: image,
+              required: false,
+              hint: 'A landscape JPG or PNG works best. Visitors can tap it to see it full size, or download it.',
+            }
+          - {
+              label: 'Flyer description (for people who can''t see the image)',
+              name: 'flyerAlt',
+              widget: text,
+              required: false,
+              hint: 'Write out what the flyer says — the services, dates and times.',
+            }
+          - { label: 'Bible verse under the flyer', name: 'verse', widget: string, required: false }
+          - { label: 'Verse reference', name: 'verseRef', widget: string, required: false }
+          - {
+              label: 'Falling snow',
+              name: 'snow',
+              widget: boolean,
+              default: true,
+              hint: 'Untick to turn the snow off for everyone. (Visitors can also switch it off for themselves with the ❄ button on the banner.)',
+            }

@@ -42,6 +42,7 @@ import Layout from '../layouts/Layout.astro';
 import regularServicesData from '../data/services.json';
 import activitiesData from '../data/activities.json';
 import galleryData from '../data/gallery.json';
+import ChristmasFeature from '../components/christmas/ChristmasFeature.astro';
 
 const regularServices = regularServicesData.services;
 const activities = activitiesData.activities;
@@ -84,6 +85,10 @@ const galleryImages = galleryData.images;
       </svg>
     </div>
   </section>
+
+  <!-- EDIT: christmas — the "Christmas at Hope" section (id="christmas"). It
+       shows only during the dates set in /admin and hides itself after. -->
+  <ChristmasFeature variant="page" />
 
   <!-- ════════════════════════════════════════════════
      SERVICES

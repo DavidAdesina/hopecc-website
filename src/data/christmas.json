@@ -1,0 +1,33 @@
+{
+  "enabled": true,
+  "showFrom": "2026-12-01",
+  "showUntil": "2027-01-06",
+  "title": "Christmas at Hope",
+  "intro": "You are warmly invited to join us over this Christmas season.",
+  "verse": "For unto us a child is born",
+  "verseRef": "Isaiah 9:6",
+  "afterMessage": "Thank you to everyone who celebrated Christmas with us. Wishing you a very happy and blessed New Year — we'd love to see you on a Sunday soon.",
+  "flyer": "/images/christmas-at-hope-2026.jpg",
+  "flyerAlt": "Christmas at Hope flyer: Carol Service, Sunday 13th December, 4pm; Brunch and Christmas Reflections, Sunday 20th December, 10:30am; Christmas Day, Friday 25th December, 10:30am. Hope Community Church, Deveron Way, Hinckley LE10 0XD.",
+  "snow": true,
+  "events": [
+    {
+      "title": "Carol Service",
+      "start": "2026-12-13T16:00",
+      "hours": 1.5,
+      "description": "A child-friendly service of popular carols."
+    },
+    {
+      "title": "Brunch and Christmas Reflections",
+      "start": "2026-12-20T10:30",
+      "hours": 2,
+      "description": "Come hungry, plus thoughts from the wise men."
+    },
+    {
+      "title": "Christmas Day",
+      "start": "2026-12-25T10:30",
+      "hours": 1.5,
+      "description": "Bring a present to open together."
+    }
+  ]
+}

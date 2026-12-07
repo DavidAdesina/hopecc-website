@@ -2,6 +2,10 @@
 // src/layouts/Layout.astro — Hope Community Church
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
+// EDIT: christmas — the seasonal Christmas look (banner, fairy lights, snow).
+// Switches itself on and off by date; see src/data/christmas.json.
+import ChristmasHead from '../components/christmas/ChristmasHead.astro';
+import ChristmasSiteLayer from '../components/christmas/ChristmasSiteLayer.astro';
 import '../styles/global.css';
 
 interface Props {
@@ -80,6 +84,7 @@ const ogImage = 'https://d3jmbi4qqbxnbe.cloudfront.net/images/og-home.jpg';
       href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap"
       rel="stylesheet"
     />
+    <ChristmasHead />
 
     <!-- Cloudflare Web Analytics -->
     <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9a982ea96405442588d77242d40c4466"}'></script>
@@ -88,6 +93,7 @@ const ogImage = 'https://d3jmbi4qqbxnbe.cloudfront.net/images/og-home.jpg';
 
   <body>
     <Navbar />
+    <ChristmasSiteLayer />
     <main>
       <slot />
     </main>

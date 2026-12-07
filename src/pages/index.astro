@@ -34,6 +34,7 @@
 // ─────────────────────────────────────────────────────────────────────────
 import Layout from '../layouts/Layout.astro';
 import servicesData from '../data/services.json';
+import ChristmasFeature from '../components/christmas/ChristmasFeature.astro';
 const services = servicesData.services;
 
 // Pull just the two time values this page needs — labels below stay
@@ -200,6 +201,10 @@ const sundayEveningTime = sundayEvening?.shortTime ?? 'See What’s On for times
       </div>
     </div>
   </div>
+
+  <!-- EDIT: christmas — the "Christmas at Hope" section. It shows only during
+       the dates set in /admin ("Christmas at Hope") and hides itself after. -->
+  <ChristmasFeature variant="home" />
 
   <!-- ============================================================
        WELCOME / ABOUT

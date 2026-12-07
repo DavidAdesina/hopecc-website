@@ -166,6 +166,8 @@ hopecc-website/
     │   └── page-visibility.js  Shared helper for the Mission on/off
     │                            toggle — see "Mission on/off toggle" below
     ├── components/
+    │   ├── christmas/           The seasonal Christmas look — see
+    │   │                        "Christmas season" below
     │   ├── Navbar.astro         Site header/navigation, used on every page
     │   ├── Footer.astro         Site footer, used on every page
     │   ├── HeroFlame.astro      The church's flame logo, animated; used on
@@ -194,6 +196,8 @@ hopecc-website/
     │   ├── mission/
     │   │   ├── india.astro          Same pattern, India page
     │   │   └── romania.astro        Same pattern, Romania page
+    │   ├── christmas/[slug].ics.js  "Add to calendar" files for the
+    │   │                          Christmas services (only built in season)
     │   ├── contact.astro           Contact page (also handles room hire mode)
     │   ├── room-hire.astro         Redirects to contact.astro?enquiry=room-hire
     │   ├── safeguarding.astro       Safeguarding policy page
@@ -407,6 +411,80 @@ actually be, right now" as its own question every time this file changes.
 5. Add a matching entry (`id`/`label`/`enabled`/`customMessage`) to the
    `page_visibility` collection's list in `public/admin/config.yml` —
    same field shape as the existing three.
+
+---
+
+## Christmas season
+
+Added in December 2026 at the church's request (Ian): a temporary,
+self-expiring Christmas look. Built so it can be reused every year by
+editing `src/data/christmas.json` (Decap: **"Christmas at Hope"**), with
+no code changes.
+
+**What it adds while it's on:**
+
+- **Every page** (`ChristmasSiteLayer.astro`, included once in
+  `Layout.astro` under the navbar): a slim banner with CSS fairy lights
+  naming the next service and linking to `/whats-on/#christmas`, and a
+  canvas snowfall. The snow is only *drawn* inside the dark areas listed in
+  `SNOW_AREAS` (`christmas-snow.js`), never over light reading areas or on
+  `/safeguarding` and `/privacy-policy`; a ❄ button turns it off per
+  visitor (`localStorage`, wrapped in try/catch).
+- **Homepage** (under the times strip) and **What's On** (under the hero,
+  `id="christmas"`): `ChristmasFeature.astro` — star, light beam, sparkles,
+  a live countdown, one card per service with "Add to calendar" (a Google
+  Calendar link, and an `.ics` file built per service by
+  `src/pages/christmas/[slug].ics.js`), the flyer (open full size /
+  download) and a Web Share button with a copy-link fallback.
+
+**How it turns itself off — no rebuild needed.** Static pages don't change
+on their own, so the decisions happen in the visitor's browser against
+exact moments worked out at build time (`src/lib/christmas.js` converts the
+UK-time strings in the JSON to epoch milliseconds, BST-aware):
+
+- `christmas-head.js` (inline in `<head>`, before first paint) sets
+  `<html data-xmas="on|off">` from `showFrom`/`showUntil`; CSS hides every
+  `.xmas-only` element when it's `off`, so nothing flashes.
+- Each service carries `data-xmas-start`/`data-xmas-end` (end = start +
+  `hours`); `window.hopeXmas.refresh()` hides finished ones and marks the
+  next as `is-current`. It runs inline straight after each list and every
+  30 seconds; once all have passed, `afterMessage` shows instead.
+- At build time, finished services are left out, and once `showUntil` has
+  passed (or `enabled` is false) **nothing Christmas is rendered at all** —
+  no markup, no scripts, no `.ics` files. Compared against the pre-Christmas
+  build, every page was identical apart from one extra stylesheet link
+  (the components' inert CSS).
+- `christmas.js` fails *closed*: a bad date or missing field leaves the
+  section (or just that one service) out with a build-log warning rather
+  than breaking the build — a broken build would block every other CMS
+  edit.
+
+**The scripts** are plain JS files in `src/components/christmas/`
+(`christmas-head.js`, `christmas-snow.js`, `christmas-feature.js`), pulled
+in with `?raw` and emitted with `<script is:inline set:html>` *inside* the
+`christmas.live` condition — so they're absent when it's off, and Prettier
+can format them (it can't parse inline scripts inside `{…}` in `.astro`).
+
+**Third-party:** one extra Google Fonts request (Dancing Script, for the
+headings), only while in season.
+
+**How it was checked:** clean build; headless Chromium with a faked clock
+at seven moments (7 Dec, after the Carol Service, during the brunch,
+Christmas Eve, after Christmas Day, 6 January, and before 1 December) × five
+widths (1440–320px) — right service shown each time, no sideways scroll, no
+console errors, snow off for reduced motion and on Safeguarding/Privacy;
+builds with `enabled: false`, an expired `showUntil` and a malformed date;
+the `.ics` output (RFC 5545 line folding, UTC times); and the Decap form
+itself, by running Decap 3.15.1 against `decap-server` locally and
+publishing through it — the date fields load and save in exactly the format
+`christmas.js` reads.
+
+**To remove it for good** (rather than leave it for next year): delete
+`src/components/christmas/`, `src/lib/christmas.js`,
+`src/pages/christmas/`, `src/data/christmas.json` and the flyer image,
+the Christmas imports and tags in `Layout.astro`, `index.astro` and
+`whats-on.astro` (search `EDIT: christmas`), and the `christmas`
+collection at the end of `public/admin/config.yml`.
 
 ---
 
@@ -1049,6 +1127,7 @@ threat model here ever tightens further.
 | `romania-carousel.json` | `MissionRomaniaContent.astro` (the `/mission/romania` page) | The sliding village photo carousel |
 | `mission-stats.json` | `MissionOverviewContent.astro` (overview cards) + `MissionIndiaContent.astro` + `MissionRomaniaContent.astro` | Headline numbers — same drift-prevention benefit as `services.json`. Each stat has a `showOnOverview` flag controlling whether it appears on the summary card |
 | `prayer-points.json` | `MissionIndiaContent.astro` + `MissionRomaniaContent.astro` | "How to Pray" lists |
+| `christmas.json` | Everything in `src/components/christmas/` and `src/pages/christmas/[slug].ics.js` (via `src/lib/christmas.js`) | The seasonal Christmas look: on/off, `showFrom`/`showUntil` dates, the services, wording and flyer — see [Christmas season](#christmas-season) |
 | `page-visibility.json` | `mission.astro`, `mission/india.astro`, `mission/romania.astro`, `Navbar.astro`, `Footer.astro` (via `src/lib/page-visibility.js`) | On/off state + optional custom message per toggleable page — see [Mission on/off toggle](#mission-onoff-toggle) above |
 
 One small content fix made during this migration: the India "baptisms" stat
@@ -1303,6 +1382,7 @@ above):
 | 14 Sept 2026 | Mission section temporarily disabled at the church's request (content under review), then rebuilt as a proper CMS-driven on/off toggle so switching it back on is self-service rather than needing a code change | ✅ Done — see [Mission on/off toggle](#mission-onoff-toggle) above. **Currently switched off.** |
 | 16 Oct 2026 | New logo: Julia's white "HOPE Community Church" wordmark (no flame) in the menu bar and footer, traced to `public/images/hope-logo-white.svg` and sized for computers and phones (`baa11c2`). Stale logo comments in `HeroFlame.astro` / `Layout.astro` corrected, docs updated | ✅ Done — see [Site logo](#site-logo) above. Tab icons and share image deliberately still use the flame |
 | 16 Oct 2026 | Docs audit: `README.md`, `MAINTENANCE-GUIDE.md` and code comments checked line by line against the code; corrections made, and five doubled page titles fixed | ✅ Done — see Resolved and Follow-ups 2, 8 and 12–14 above |
+| 7 Dec 2026 | Christmas at Hope: seasonal banner with fairy lights, snow, and a "Christmas at Hope" section (countdown, services with "Add to calendar", the flyer) on the homepage and What's On; editable in `/admin`, and switches itself off after `showUntil` | ✅ Done — see [Christmas season](#christmas-season) above |
 
 ---
 

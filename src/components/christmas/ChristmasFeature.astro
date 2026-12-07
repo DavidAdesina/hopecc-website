@@ -1,0 +1,1216 @@
+---
+// src/components/christmas/ChristmasFeature.astro — Hope Community Church
+// ─────────────────────────────────────────────────────────────────────────
+// WHAT THIS FILE DOES
+//   The big "Christmas at Hope" section, used on the homepage (just under
+//   the service-times strip) and on What's On (just under the top banner,
+//   with id="christmas" so links can jump straight to it).
+//
+//   What's in it: a winter night sky with twinkling stars, a shining gold
+//   Star of Bethlehem casting a soft beam of light, drifting gold sparkles,
+//   a live countdown to the next service, one card per Christmas service
+//   (each with "Add to calendar" for Google / Apple / Outlook), the printed
+//   flyer in a gold frame (tap to open it full size, or download it), and
+//   a "Share" button that opens the phone's own share menu.
+//
+//   Finished services drop off by themselves, and the whole section
+//   disappears by itself after "showUntil" — see src/lib/christmas.js.
+//
+// TO CHANGE ANYTHING IN IT
+//   Words, dates, times and the flyer all come from /admin → "Christmas at
+//   Hope" (src/data/christmas.json). Nothing here needs editing for that.
+//   Design toggles for a technical volunteer are marked "EDIT: christmas".
+//   Everyone whose device asks for reduced motion sees a still version.
+// ─────────────────────────────────────────────────────────────────────────
+import { christmas, googleCalendarUrl } from '../../lib/christmas.js';
+import featureJs from './christmas-feature.js?raw';
+
+interface Props {
+  // 'home' sits under the navy times strip; 'page' sits under What's On's
+  // light-coloured wave, so it gets a snowy edge along its top as well.
+  variant?: 'home' | 'page';
+}
+const { variant = 'home' } = Astro.props;
+const site = Astro.site ?? 'https://hopecc.org.uk';
+const headingId = `xmas-heading-${variant}`;
+
+// Fixed "random" positions for the stars and sparkles, so every build of the
+// page draws the same sky (and the built HTML only changes when content does).
+function seeded(seed: number) {
+  return () => {
+    seed |= 0;
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const rand = seeded(1225);
+const stars = Array.from({ length: 80 }, () => ({
+  x: (rand() * 100).toFixed(2),
+  y: (Math.pow(rand(), 1.6) * 78).toFixed(2), // more stars higher up the sky
+  size: (0.8 + rand() * rand() * 2.4).toFixed(2),
+  delay: (rand() * 6).toFixed(2),
+  speed: (3 + rand() * 4).toFixed(2),
+}));
+const sparkles = Array.from({ length: 22 }, () => ({
+  x: (rand() * 100).toFixed(2),
+  delay: (rand() * 14).toFixed(2),
+  speed: (11 + rand() * 9).toFixed(2),
+  size: (2 + rand() * 3).toFixed(2),
+  drift: ((rand() - 0.5) * 80).toFixed(0),
+}));
+
+// the snowdrift edge, drawn in the page's cream colour
+const drift =
+  'M0,46 C70,18 140,14 210,34 C280,54 330,22 420,20 C510,18 560,52 650,44 C740,36 790,8 900,16 C1010,24 1050,50 1150,40 C1250,30 1320,12 1440,30 L1440,80 L0,80 Z';
+---
+
+{
+  christmas.live && (
+    <section
+      class:list={['xmas-feature', 'xmas-only', `xmas-feature--${variant}`]}
+      id={variant === 'page' ? 'christmas' : undefined}
+      aria-labelledby={headingId}
+    >
+      {/* ── The sky (all decoration) ── */}
+      <div class="xmas-sky" aria-hidden="true">
+        <div class="xmas-aurora" />
+        {stars.map((s) => (
+          <span
+            class="xmas-sky-star"
+            style={`left:${s.x}%; top:${s.y}%; --sz:${s.size}px; --d:${s.delay}s; --s:${s.speed}s;`}
+          />
+        ))}
+        <div class="xmas-beam" />
+        {sparkles.map((p) => (
+          <span
+            class="xmas-sparkle"
+            style={`left:${p.x}%; --d:${p.delay}s; --s:${p.speed}s; --sz:${p.size}px; --dx:${p.drift}px;`}
+          />
+        ))}
+      </div>
+
+      {variant === 'page' && (
+        <svg
+          class="xmas-edge xmas-edge--top"
+          viewBox="0 0 1440 80"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path d={drift} fill="#f7f9fc" transform="rotate(180 720 40)" />
+        </svg>
+      )}
+
+      <div class="xmas-inner">
+        {/* ── Heading, under the star ── */}
+        <header class="xmas-head">
+          <div class="xmas-star" aria-hidden="true">
+            <div class="xmas-star-rays" />
+            <div class="xmas-star-halo" />
+            <svg class="xmas-star-svg" viewBox="0 0 120 170" width="120" height="170">
+              <defs>
+                <linearGradient id={`xmas-gold-${variant}`} x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#fffaf0" />
+                  <stop offset="0.45" stop-color="#f0dfa0" />
+                  <stop offset="1" stop-color="#c9a84c" />
+                </linearGradient>
+              </defs>
+              <g fill={`url(#xmas-gold-${variant})`}>
+                <path d="M60 0 L64.2 55.8 L120 60 L64.2 64.2 L60 170 L55.8 64.2 L0 60 L55.8 55.8 Z" />
+                <path
+                  d="M60 34 L62 58 L86 60 L62 62 L60 86 L58 62 L34 60 L58 58 Z"
+                  transform="rotate(45 60 60)"
+                  opacity="0.85"
+                />
+              </g>
+              <circle cx="60" cy="60" r="6" fill="#ffffff" />
+            </svg>
+          </div>
+
+          <p class="xmas-eyebrow">Join us this Christmas</p>
+          <h2 class="xmas-title" id={headingId}>
+            {christmas.title}
+          </h2>
+          {christmas.intro && <p class="xmas-intro">{christmas.intro}</p>}
+        </header>
+
+        <div class="xmas-body">
+          {/* ── The services ── */}
+          <div class="xmas-events-wrap" data-xmas-list>
+            <div class="xmas-countdown" data-xmas-before-end>
+              <p class="xmas-countdown-label">
+                <span class="xmas-countdown-next">Next up</span>
+                <span data-xmas-countdown-title>{christmas.events[0]?.title}</span>
+              </p>
+              <div class="xmas-countdown-tiles" role="timer" data-xmas-countdown>
+                <span class="xmas-tile">
+                  <>
+                    <b data-unit="d">–</b>
+                    <small>days</small>
+                  </>
+                </span>
+                <span class="xmas-tile">
+                  <>
+                    <b data-unit="h">–</b>
+                    <small>hours</small>
+                  </>
+                </span>
+                <span class="xmas-tile">
+                  <>
+                    <b data-unit="m">–</b>
+                    <small>mins</small>
+                  </>
+                </span>
+                <span class="xmas-tile">
+                  <>
+                    <b data-unit="s">–</b>
+                    <small>secs</small>
+                  </>
+                </span>
+              </div>
+              <p class="xmas-countdown-now">Happening now — come and join us!</p>
+            </div>
+
+            <ol class="xmas-events">
+              {christmas.events.map((e) => (
+                <li
+                  class="xmas-event"
+                  data-xmas-start={e.startMs}
+                  data-xmas-end={e.endMs}
+                  data-title={e.title}
+                >
+                  <div class="xmas-date" aria-hidden="true">
+                    <span class="xmas-date-wd">{e.weekdayShort}</span>
+                    <span class="xmas-date-day">{e.day}</span>
+                    <span class="xmas-date-mo">{e.monthShort}</span>
+                  </div>
+                  <div class="xmas-event-body">
+                    <h3 class="xmas-event-title">
+                      {e.title}
+                      <span class="xmas-event-when" data-xmas-when />
+                    </h3>
+                    <p class="xmas-event-meta">
+                      {e.dateLong} · {e.time}
+                    </p>
+                    {e.description && <p class="xmas-event-desc">{e.description}</p>}
+                    <details class="xmas-addcal">
+                      <summary>
+                        <svg
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2.2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <rect x="3" y="4" width="18" height="18" rx="2" />
+                          <path d="M16 2v4M8 2v4M3 10h18M12 14v5M9.5 16.5h5" />
+                        </svg>
+                        Add to calendar
+                        <span class="visually-hidden"> — {e.title}</span>
+                      </summary>
+                      <div class="xmas-addcal-menu">
+                        <a
+                          href={googleCalendarUrl(e, site)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Google Calendar
+                        </a>
+                        <a href={`/christmas/${e.slug}.ics`} download>
+                          Apple / Outlook / other
+                        </a>
+                      </div>
+                    </details>
+                  </div>
+                </li>
+              ))}
+            </ol>
+
+            {christmas.afterMessage && (
+              <p class="xmas-after" data-xmas-after>
+                {christmas.afterMessage}
+              </p>
+            )}
+            <script is:inline>window.hopeXmas && window.hopeXmas.refresh();</script>
+
+            <div class="xmas-actions">
+              <a href="/contact" class="xmas-btn xmas-btn--gold">
+                Plan your visit
+              </a>
+              <button type="button" class="xmas-btn xmas-btn--ghost xmas-share" hidden>
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="18" cy="5" r="3" />
+                  <circle cx="6" cy="12" r="3" />
+                  <circle cx="18" cy="19" r="3" />
+                  <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" />
+                </svg>
+                <span class="xmas-share-text">Share with a friend</span>
+              </button>
+            </div>
+          </div>
+
+          {/* ── The flyer ── */}
+          {christmas.flyer && (
+            <figure class="xmas-flyer">
+              <div class="xmas-flyer-glow" aria-hidden="true" />
+              <a href={christmas.flyer} class="xmas-flyer-card" target="_blank" rel="noopener">
+                <img
+                  src={christmas.flyer}
+                  alt={christmas.flyerAlt}
+                  width="1600"
+                  height="1127"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span class="xmas-flyer-open" aria-hidden="true">
+                  Tap to open full size
+                </span>
+              </a>
+              <figcaption class="xmas-flyer-caption">
+                {christmas.verse && (
+                  <span class="xmas-verse">
+                    {christmas.verse}
+                    {christmas.verseRef && <cite>{christmas.verseRef}</cite>}
+                  </span>
+                )}
+                <a href={christmas.flyer} download class="xmas-flyer-download">
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
+                  </svg>
+                  Download the flyer
+                </a>
+              </figcaption>
+            </figure>
+          )}
+        </div>
+      </div>
+
+      <svg
+        class="xmas-edge xmas-edge--bottom"
+        viewBox="0 0 1440 80"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path d={drift} fill="#f7f9fc" />
+      </svg>
+
+      <script is:inline set:html={featureJs} />
+    </section>
+  )
+}
+
+<style>
+  .xmas-feature {
+    --x-gold: #c9a84c;
+    --x-gold-light: #f0dfa0;
+    --x-navy: #0d1f3c;
+    position: relative;
+    /* clip (not just hidden) so the flyer can stay in view as you scroll;
+       older browsers fall back to hidden and the flyer simply scrolls */
+    overflow: hidden;
+    overflow: clip;
+    color: #ffffff;
+    font-family: 'Nunito', 'Century Gothic', sans-serif;
+    /* EDIT: christmas sky colours — midnight at the top fading to the
+       flyer's winter blue at the bottom */
+    background: linear-gradient(
+      180deg,
+      #0d1f3c 0%,
+      #12294d 30%,
+      #1d4673 64%,
+      #3f6f99 92%,
+      #5b88ad 100%
+    );
+    padding: 70px 24px 150px;
+  }
+  .xmas-feature--page {
+    padding-top: 130px;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  /* ── Sky ──────────────────────────────────────────────────────────── */
+  .xmas-sky {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .xmas-aurora {
+    position: absolute;
+    inset: -20% -10% 30%;
+    background:
+      radial-gradient(40% 35% at 22% 40%, rgba(74, 144, 196, 0.28), transparent 70%),
+      radial-gradient(35% 30% at 78% 30%, rgba(127, 208, 190, 0.13), transparent 70%),
+      radial-gradient(30% 30% at 55% 15%, rgba(240, 223, 160, 0.1), transparent 70%);
+    filter: blur(10px);
+    animation: xmas-aurora 26s ease-in-out infinite alternate;
+  }
+  @keyframes xmas-aurora {
+    to {
+      transform: translate(3%, 4%) scale(1.08);
+      opacity: 0.75;
+    }
+  }
+  .xmas-sky-star {
+    position: absolute;
+    width: var(--sz);
+    height: var(--sz);
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+    animation: xmas-sky-twinkle var(--s) ease-in-out var(--d) infinite;
+  }
+  @keyframes xmas-sky-twinkle {
+    0%,
+    100% {
+      opacity: 0.85;
+    }
+    50% {
+      opacity: 0.2;
+    }
+  }
+
+  /* the soft beam of starlight falling from the star across the scene */
+  .xmas-beam {
+    position: absolute;
+    top: 110px;
+    left: 50%;
+    width: 1500px;
+    height: 120%;
+    margin-left: -750px;
+    background: conic-gradient(
+      from 157deg at 50% 0%,
+      transparent 0deg,
+      rgba(240, 223, 160, 0.1) 18deg,
+      rgba(255, 246, 220, 0.16) 23deg,
+      rgba(240, 223, 160, 0.1) 28deg,
+      transparent 46deg
+    );
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      rgba(0, 0, 0, 0.5) 55%,
+      transparent 90%
+    );
+    mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.5) 55%, transparent 90%);
+    animation: xmas-beam-breathe 7s ease-in-out infinite;
+  }
+  .xmas-feature--page .xmas-beam {
+    top: 170px;
+  }
+  @keyframes xmas-beam-breathe {
+    0%,
+    100% {
+      opacity: 0.75;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  /* gold sparkles drifting slowly upward, like light from the star */
+  .xmas-sparkle {
+    position: absolute;
+    bottom: -10px;
+    width: var(--sz);
+    height: var(--sz);
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff6dc 0%, #f0dfa0 40%, rgba(201, 168, 76, 0) 70%);
+    opacity: 0;
+    animation: xmas-rise var(--s) linear var(--d) infinite;
+  }
+  @keyframes xmas-rise {
+    0% {
+      opacity: 0;
+      transform: translate(0, 0);
+    }
+    12% {
+      opacity: 0.9;
+    }
+    70% {
+      opacity: 0.6;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(var(--dx), -620px);
+    }
+  }
+
+  /* snowdrift edges */
+  .xmas-edge {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 70px;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .xmas-edge--bottom {
+    bottom: -1px;
+  }
+  .xmas-edge--top {
+    top: -1px;
+  }
+
+  /* ── Layout ───────────────────────────────────────────────────────── */
+  .xmas-inner {
+    position: relative;
+    z-index: 3;
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+  .xmas-head {
+    text-align: center;
+    max-width: 720px;
+    margin: 0 auto 52px;
+  }
+
+  /* ── The Star of Bethlehem ────────────────────────────────────────── */
+  .xmas-star {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 4px;
+  }
+  .xmas-star-svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: block;
+    width: 120px;
+    height: 170px;
+    filter: drop-shadow(0 0 10px rgba(240, 223, 160, 0.9))
+      drop-shadow(0 0 28px rgba(201, 168, 76, 0.55));
+    animation: xmas-star-pulse 4.5s ease-in-out infinite;
+    transform-origin: 60px 60px;
+  }
+  @keyframes xmas-star-pulse {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.06);
+    }
+  }
+  .xmas-star-halo {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 220px;
+    height: 220px;
+    margin: -110px 0 0 -110px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      rgba(255, 246, 220, 0.42) 0%,
+      rgba(240, 223, 160, 0.16) 35%,
+      transparent 68%
+    );
+    animation: xmas-beam-breathe 4.5s ease-in-out infinite;
+  }
+  /* slowly turning rays of light behind the star */
+  .xmas-star-rays {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 420px;
+    height: 420px;
+    margin: -210px 0 0 -210px;
+    border-radius: 50%;
+    background: repeating-conic-gradient(
+      from 0deg,
+      rgba(240, 223, 160, 0.16) 0deg 3deg,
+      transparent 3deg 15deg
+    );
+    -webkit-mask-image: radial-gradient(circle, #000 8%, transparent 68%);
+    mask-image: radial-gradient(circle, #000 8%, transparent 68%);
+    animation: xmas-rays-turn 90s linear infinite;
+  }
+  @keyframes xmas-rays-turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .xmas-eyebrow {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--x-gold-light);
+    margin: 0 0 6px;
+  }
+  .xmas-title {
+    font-family: 'Dancing Script', 'Brush Script MT', cursive;
+    font-weight: 700;
+    font-size: clamp(50px, 9vw, 92px);
+    line-height: 1.05;
+    margin: 0 0 14px;
+    color: #ffffff;
+    text-shadow:
+      0 2px 0 rgba(13, 31, 60, 0.35),
+      0 0 30px rgba(240, 223, 160, 0.35);
+  }
+  .xmas-intro {
+    font-size: 18px;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.82);
+    margin: 0 auto;
+    max-width: 520px;
+  }
+
+  .xmas-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
+    gap: clamp(36px, 5vw, 72px);
+    align-items: start;
+  }
+
+  /* ── Countdown ────────────────────────────────────────────────────── */
+  .xmas-countdown {
+    display: none; /* only with JavaScript — it needs the clock */
+    margin-bottom: 26px;
+  }
+  :global(html.xmas-js) .xmas-countdown {
+    display: block;
+  }
+  .xmas-countdown-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 12px;
+    font-size: 15px;
+    font-weight: 800;
+  }
+  .xmas-countdown-next {
+    font-size: 10.5px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--x-navy);
+    background: var(--x-gold-light);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .xmas-countdown-tiles {
+    display: flex;
+    gap: 10px;
+  }
+  .xmas-tile {
+    flex: 1;
+    max-width: 96px;
+    text-align: center;
+    padding: 12px 6px 9px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
+    border: 1px solid rgba(240, 223, 160, 0.32);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(4px);
+  }
+  .xmas-tile b {
+    display: block;
+    font-size: clamp(26px, 4vw, 34px);
+    font-weight: 800;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: #ffffff;
+  }
+  .xmas-tile small {
+    display: block;
+    margin-top: 5px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--x-gold-light);
+  }
+  .xmas-countdown-now {
+    display: none;
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--x-gold-light);
+  }
+  .is-on-now .xmas-countdown-tiles {
+    display: none;
+  }
+  .is-on-now .xmas-countdown-now {
+    display: block;
+  }
+
+  /* ── Service cards ────────────────────────────────────────────────── */
+  .xmas-events {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 14px;
+  }
+  .xmas-event {
+    position: relative;
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+    padding: 18px 20px;
+    border-radius: 16px;
+    background: rgba(9, 22, 44, 0.45);
+    border: 1px solid rgba(168, 204, 232, 0.2);
+    backdrop-filter: blur(6px);
+    transition:
+      border-color 0.3s,
+      box-shadow 0.3s,
+      transform 0.3s;
+  }
+  .xmas-event:hover {
+    transform: translateY(-2px);
+    border-color: rgba(240, 223, 160, 0.45);
+  }
+  /* a card with its "Add to calendar" menu open sits above the cards below */
+  .xmas-event.has-open-menu,
+  .xmas-event:has(.xmas-addcal[open]) {
+    z-index: 6;
+  }
+  /* the next service glows gold */
+  .xmas-event.is-current {
+    border-color: rgba(240, 223, 160, 0.7);
+    box-shadow:
+      0 0 0 1px rgba(240, 223, 160, 0.25),
+      0 10px 34px rgba(201, 168, 76, 0.22);
+    background: linear-gradient(135deg, rgba(201, 168, 76, 0.16), rgba(9, 22, 44, 0.5) 60%);
+  }
+
+  .xmas-date {
+    flex: 0 0 64px;
+    text-align: center;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fffdf6;
+    color: var(--x-navy);
+    box-shadow: 0 6px 16px rgba(3, 9, 20, 0.35);
+  }
+  .xmas-date-wd {
+    display: block;
+    padding: 3px 0;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, #b8943d, var(--x-gold), #b8943d);
+    color: #ffffff;
+  }
+  .xmas-date-day {
+    display: block;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.15;
+    padding-top: 4px;
+  }
+  .xmas-date-mo {
+    display: block;
+    padding-bottom: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #6b7c93;
+  }
+
+  .xmas-event-body {
+    min-width: 0;
+    flex: 1;
+  }
+  .xmas-event-title {
+    margin: 0 0 2px;
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+  .xmas-event-when:not(:empty) {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 1px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(240, 223, 160, 0.5);
+    color: var(--x-gold-light);
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    vertical-align: 3px;
+  }
+  .xmas-event-meta {
+    margin: 0 0 6px;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--x-gold-light);
+  }
+  .xmas-event-desc {
+    margin: 0 0 10px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.78);
+  }
+
+  /* Add to calendar */
+  .xmas-addcal {
+    position: relative;
+    display: inline-block;
+  }
+  .xmas-addcal summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    list-style: none;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #a8cce8;
+    padding: 4px 0;
+  }
+  .xmas-addcal summary::-webkit-details-marker {
+    display: none;
+  }
+  .xmas-addcal summary svg {
+    display: inline;
+  }
+  .xmas-addcal summary:hover,
+  .xmas-addcal[open] summary {
+    color: #ffffff;
+  }
+  .xmas-addcal-menu {
+    position: absolute;
+    left: 0;
+    top: 100%;
+    z-index: 5;
+    min-width: 220px;
+    margin-top: 6px;
+    padding: 6px;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 16px 40px rgba(3, 9, 20, 0.45);
+  }
+  .xmas-addcal-menu a {
+    display: block;
+    padding: 9px 12px;
+    border-radius: 8px;
+    color: var(--x-navy);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .xmas-addcal-menu a:hover,
+  .xmas-addcal-menu a:focus-visible {
+    background: #e8f2f9;
+  }
+
+  .xmas-after {
+    margin: 0;
+    padding: 22px 24px;
+    border-radius: 16px;
+    border: 1px solid rgba(240, 223, 160, 0.45);
+    background: rgba(9, 22, 44, 0.45);
+    font-size: 17px;
+    line-height: 1.7;
+  }
+
+  /* ── Buttons ──────────────────────────────────────────────────────── */
+  .xmas-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 26px;
+  }
+  .xmas-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 26px;
+    border-radius: 6px;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background 0.15s,
+      transform 0.2s,
+      box-shadow 0.3s,
+      border-color 0.15s;
+  }
+  .xmas-btn svg {
+    display: inline;
+  }
+  .xmas-btn--gold {
+    background: var(--x-gold);
+    color: var(--x-navy);
+    border: 0;
+  }
+  .xmas-btn--gold:hover {
+    background: #b8943d;
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(201, 168, 76, 0.4);
+  }
+  .xmas-btn--ghost {
+    background: transparent;
+    color: #ffffff;
+    border: 1.5px solid rgba(255, 255, 255, 0.4);
+  }
+  .xmas-btn--ghost:hover {
+    border-color: rgba(255, 255, 255, 0.8);
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .xmas-btn[hidden] {
+    display: none;
+  }
+
+  /* ── The flyer ────────────────────────────────────────────────────── */
+  .xmas-flyer {
+    position: relative;
+    margin: 0;
+    justify-self: end;
+    width: 100%;
+  }
+  .xmas-flyer-glow {
+    position: absolute;
+    inset: -14% -12%;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      rgba(240, 223, 160, 0.24) 0%,
+      rgba(201, 168, 76, 0.08) 45%,
+      transparent 70%
+    );
+    animation: xmas-beam-breathe 8s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .xmas-flyer-card {
+    position: relative;
+    display: block;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(240, 223, 160, 0.6);
+    box-shadow:
+      0 26px 60px rgba(3, 9, 20, 0.5),
+      0 0 46px 6px rgba(201, 168, 76, 0.18);
+    transform: rotate(1.2deg);
+    transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .xmas-flyer-card:hover,
+  .xmas-flyer-card:focus-visible {
+    transform: rotate(0deg) scale(1.015);
+  }
+  .xmas-flyer-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* one soft pass of light across the flyer, after it appears */
+  .xmas-flyer-card::after {
+    content: '';
+    position: absolute;
+    inset: -20% -35%;
+    background: linear-gradient(
+      115deg,
+      transparent 40%,
+      rgba(255, 255, 255, 0.22) 50%,
+      rgba(240, 223, 160, 0.14) 55%,
+      transparent 65%
+    );
+    transform: translateX(-130%);
+    pointer-events: none;
+  }
+  .is-visible .xmas-flyer-card::after {
+    animation: xmas-sheen 1.8s ease-in-out 1.1s 1 both;
+  }
+  @keyframes xmas-sheen {
+    to {
+      transform: translateX(130%);
+    }
+  }
+  .xmas-flyer-open {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(13, 31, 60, 0.78);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .xmas-flyer-card:hover .xmas-flyer-open,
+  .xmas-flyer-card:focus-visible .xmas-flyer-open {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    .xmas-flyer-open {
+      opacity: 1;
+    }
+  }
+  .xmas-flyer-caption {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin-top: 20px;
+  }
+  .xmas-verse {
+    font-family: 'Dancing Script', 'Brush Script MT', cursive;
+    font-weight: 700;
+    font-size: 26px;
+    line-height: 1.2;
+    color: var(--x-gold-light);
+  }
+  .xmas-verse cite {
+    display: inline-block;
+    margin-left: 10px;
+    font-family: 'Nunito', 'Century Gothic', sans-serif;
+    font-style: normal;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.7);
+  }
+  .xmas-flyer-download {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+    padding-bottom: 1px;
+  }
+  .xmas-flyer-download svg {
+    display: inline;
+  }
+  .xmas-flyer-download:hover {
+    color: var(--x-gold-light);
+    border-color: var(--x-gold-light);
+  }
+
+  /* ── Entrance (only once JavaScript is running, so nothing is ever
+       left invisible) ───────────────────────────────────────────────── */
+  :global(html.xmas-js) .xmas-feature:not(.is-visible) .xmas-star,
+  :global(html.xmas-js) .xmas-feature:not(.is-visible) .xmas-eyebrow,
+  :global(html.xmas-js) .xmas-feature:not(.is-visible) .xmas-title,
+  :global(html.xmas-js) .xmas-feature:not(.is-visible) .xmas-intro,
+  :global(html.xmas-js) .xmas-feature:not(.is-visible) .xmas-events-wrap > *,
+  :global(html.xmas-js) .xmas-feature:not(.is-visible) .xmas-event,
+  :global(html.xmas-js) .xmas-feature:not(.is-visible) .xmas-flyer {
+    opacity: 0;
+  }
+  .is-visible .xmas-star {
+    animation: xmas-star-in 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  @keyframes xmas-star-in {
+    from {
+      opacity: 0;
+      transform: translateY(-30px) scale(0.4) rotate(-40deg);
+      filter: blur(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      filter: blur(0);
+    }
+  }
+  .is-visible .xmas-eyebrow,
+  .is-visible .xmas-title,
+  .is-visible .xmas-intro,
+  .is-visible .xmas-countdown,
+  .is-visible .xmas-event,
+  .is-visible .xmas-after,
+  .is-visible .xmas-actions,
+  .is-visible .xmas-flyer {
+    animation: xmas-rise-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .is-visible .xmas-eyebrow {
+    animation-delay: 0.35s;
+  }
+  .is-visible .xmas-title {
+    animation-delay: 0.5s;
+  }
+  .is-visible .xmas-intro {
+    animation-delay: 0.65s;
+  }
+  .is-visible .xmas-countdown {
+    animation-delay: 0.8s;
+  }
+  .is-visible .xmas-event:nth-child(1) {
+    animation-delay: 0.92s;
+  }
+  .is-visible .xmas-event:nth-child(2) {
+    animation-delay: 1.04s;
+  }
+  .is-visible .xmas-event:nth-child(3) {
+    animation-delay: 1.16s;
+  }
+  .is-visible .xmas-event:nth-child(n + 4) {
+    animation-delay: 1.28s;
+  }
+  .is-visible .xmas-actions,
+  .is-visible .xmas-after {
+    animation-delay: 1.3s;
+  }
+  .is-visible .xmas-flyer {
+    animation-delay: 0.8s;
+  }
+  .is-visible .xmas-events {
+    opacity: 1;
+  }
+  @keyframes xmas-rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+      filter: blur(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      filter: blur(0);
+    }
+  }
+  /* the flyer keeps its slight tilt after rising in */
+  .xmas-flyer {
+    transform-origin: center;
+  }
+
+  /* ── Smaller screens ──────────────────────────────────────────────── */
+  /* on computers the flyer stays in view beside the cards as you scroll */
+  @media (min-width: 961px) {
+    .xmas-flyer {
+      position: sticky;
+      top: 110px;
+    }
+  }
+
+  @media (max-width: 960px) {
+    .xmas-body {
+      grid-template-columns: 1fr;
+    }
+    .xmas-flyer {
+      justify-self: center;
+      max-width: 560px;
+      margin-top: 10px;
+    }
+  }
+  @media (max-width: 560px) {
+    .xmas-feature {
+      padding: 56px 16px 120px;
+    }
+    .xmas-feature--page {
+      padding-top: 100px;
+    }
+    .xmas-head {
+      margin-bottom: 36px;
+    }
+    .xmas-intro {
+      font-size: 16.5px;
+    }
+    .xmas-event {
+      gap: 14px;
+      padding: 16px 14px;
+    }
+    .xmas-date {
+      flex-basis: 56px;
+    }
+    .xmas-date-day {
+      font-size: 24px;
+    }
+    .xmas-event-title {
+      font-size: 17px;
+    }
+    .xmas-tile {
+      padding: 10px 4px 8px;
+    }
+    .xmas-verse {
+      font-size: 23px;
+    }
+    .xmas-edge {
+      height: 44px;
+    }
+  }
+
+  /* Reduced motion: the same scene, perfectly still. */
+  @media (prefers-reduced-motion: reduce) {
+    .xmas-aurora,
+    .xmas-sky-star,
+    .xmas-beam,
+    .xmas-star-svg,
+    .xmas-star-halo,
+    .xmas-star-rays,
+    .xmas-flyer-glow,
+    .is-visible .xmas-flyer-card::after {
+      animation: none !important;
+    }
+    .xmas-sparkle {
+      display: none;
+    }
+    .is-visible .xmas-star,
+    .is-visible .xmas-eyebrow,
+    .is-visible .xmas-title,
+    .is-visible .xmas-intro,
+    .is-visible .xmas-countdown,
+    .is-visible .xmas-event,
+    .is-visible .xmas-after,
+    .is-visible .xmas-actions,
+    .is-visible .xmas-flyer {
+      animation: none;
+    }
+    :global(html.xmas-js) .xmas-feature:not(.is-visible) * {
+      opacity: 1 !important;
+    }
+    .xmas-event,
+    .xmas-flyer-card {
+      transition: none;
+    }
+  }
+</style>

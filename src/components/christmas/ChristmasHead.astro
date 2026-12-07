@@ -1,0 +1,61 @@
+---
+// src/components/christmas/ChristmasHead.astro — Hope Community Church
+// ─────────────────────────────────────────────────────────────────────────
+// WHAT THIS FILE DOES
+//   The <head> half of the Christmas season (Layout.astro includes it once).
+//   When the season is on, it:
+//     • runs a tiny script BEFORE the page is drawn that checks today's date
+//       against "showFrom"/"showUntil" in src/data/christmas.json, and marks
+//       the page as Christmas "on" or "off" — so after the season ends,
+//       every Christmas part vanishes without a flash, even though nobody
+//       has rebuilt the site;
+//     • loads the script-style heading font used for "Christmas at Hope".
+//   When the season is switched off or over, it outputs nothing at all.
+//
+//   Nothing to edit here — change dates and wording in /admin under
+//   "Christmas at Hope" (or src/data/christmas.json).
+// ─────────────────────────────────────────────────────────────────────────
+import { christmas } from '../../lib/christmas.js';
+import headJs from './christmas-head.js?raw';
+
+// the season's start and end (exact moments, worked out in christmas.js),
+// handed to the little script that runs before the page is drawn
+const headScript = `var xmasFrom = ${christmas.showFromMs ?? 0}, xmasUntil = ${christmas.showUntilMs ?? 0};\n${headJs}`;
+---
+
+{
+  christmas.live && (
+    <>
+      <script is:inline set:html={headScript} />
+      <link
+        href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap"
+        rel="stylesheet"
+      />
+    </>
+  )
+}
+
+<style is:global>
+  /* Outside the showFrom/showUntil dates, every Christmas part disappears.
+     (Visitors with JavaScript turned off simply see whatever was built.) */
+  html[data-xmas='off'] .xmas-only {
+    display: none !important;
+  }
+
+  /* A service that has finished disappears by itself. */
+  [data-xmas-list] .is-over {
+    display: none !important;
+  }
+
+  /* Once every service has passed (between Christmas Day and "showUntil"),
+     the "thank you / Happy New Year" message shows instead of the list. */
+  [data-xmas-after] {
+    display: none;
+  }
+  [data-xmas-list].is-finished [data-xmas-after] {
+    display: block;
+  }
+  [data-xmas-list].is-finished [data-xmas-before-end] {
+    display: none !important;
+  }
+</style>

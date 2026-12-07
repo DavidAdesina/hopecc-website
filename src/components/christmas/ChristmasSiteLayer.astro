@@ -1,0 +1,401 @@
+---
+// src/components/christmas/ChristmasSiteLayer.astro — Hope Community Church
+// ─────────────────────────────────────────────────────────────────────────
+// WHAT THIS FILE DOES
+//   The part of the Christmas season that appears on EVERY page (Layout.astro
+//   includes it once, just under the menu bar):
+//     • a slim banner with a string of twinkling fairy lights, naming the
+//       next Christmas service ("Carol Service · Sun 13 Dec · 4pm · in 6
+//       days") with a link to all of them on What's On. It moves on to the
+//       next service by itself as each one finishes, and after Christmas
+//       Day says "Happy Christmas from all of us at Hope".
+//     • gentle snowfall over the dark "night-time" parts of each page — the
+//       banner, the top of each page, the Christmas section, the navy strips
+//       and the footer — never over the light reading areas, never in the
+//       way of clicks, and behind the menu bar. Visitors can switch it off with the
+//       ❄ button on the banner (remembered on their device). It never runs
+//       for anyone whose device asks for reduced motion, and it's left off
+//       the Safeguarding and Privacy pages.
+//   All of it disappears by itself after "showUntil" — see
+//   src/lib/christmas.js. Wording and dates live in /admin under
+//   "Christmas at Hope" (src/data/christmas.json); nothing to edit here.
+// ─────────────────────────────────────────────────────────────────────────
+import { christmas } from '../../lib/christmas.js';
+import snowJs from './christmas-snow.js?raw';
+
+const path = Astro.url.pathname;
+// EDIT: christmas snow — pages where the snow never falls
+const quietPage = ['/safeguarding', '/privacy-policy'].some((p) => path.startsWith(p));
+const showSnow = christmas.live && christmas.snow && !quietPage;
+
+// Bulb colours for the fairy lights, repeating along the string.
+const bulbColours = ['#f0dfa0', '#e86f5c', '#a8cce8', '#fff3d6', '#c9a84c', '#7fd0a0'];
+const bulbs = Array.from({ length: 64 }, (_, i) => ({
+  colour: bulbColours[i % bulbColours.length],
+  // a fixed, irregular rhythm so the twinkle never looks like a chase light
+  delay: ((i * 7919) % 3700) / 1000,
+  speed: 2.6 + ((i * 104729) % 1900) / 1000,
+}));
+---
+
+{
+  christmas.live && (
+    <div class="xmas-ribbon xmas-only" role="region" aria-label="Christmas at Hope">
+      <div class="xmas-lights" aria-hidden="true">
+        {bulbs.map((b, i) => (
+          <span
+            class="xmas-bulb"
+            style={`left:${i * 46 + 23}px; --c:${b.colour}; --d:${b.delay}s; --s:${b.speed}s;`}
+          />
+        ))}
+      </div>
+
+      <div class="xmas-ribbon-inner" data-xmas-list>
+        <span class="xmas-ribbon-badge">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M12 0l1.6 9.2L22 12l-8.4 2.8L12 24l-1.6-9.2L2 12l8.4-2.8z"
+            />
+          </svg>
+          <span class="xmas-ribbon-title">{christmas.title}</span>
+        </span>
+
+        <span class="xmas-ribbon-events">
+          {christmas.events.map((e) => (
+            <span class="xmas-ribbon-event" data-xmas-start={e.startMs} data-xmas-end={e.endMs}>
+              <strong>{e.title}</strong>
+              <span class="xmas-ribbon-sep" aria-hidden="true">
+                ·
+              </span>
+              <span>{e.dateShort}</span>
+              <span class="xmas-ribbon-sep" aria-hidden="true">
+                ·
+              </span>
+              <span>{e.time}</span>
+              <span class="xmas-ribbon-when" data-xmas-when />
+            </span>
+          ))}
+          <span class="xmas-ribbon-after" data-xmas-after>
+            Happy Christmas from all of us at Hope
+          </span>
+        </span>
+
+        {/* on phones the whole banner is the link (the words above are too long for a separate one) */}
+        <a
+          href="/whats-on/#christmas"
+          class="xmas-ribbon-cover"
+          aria-label="All Christmas services"
+        />
+
+        <a href="/whats-on/#christmas" class="xmas-ribbon-link" data-xmas-before-end>
+          All Christmas services
+          <svg
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 12h14M12 5l7 7-7 7" />
+          </svg>
+        </a>
+
+        {showSnow && (
+          <button
+            type="button"
+            class="xmas-snow-toggle"
+            aria-pressed="true"
+            title="Turn the snow on or off"
+          >
+            <span aria-hidden="true">❄</span>
+            <span class="xmas-snow-toggle-text">Snow</span>
+          </button>
+        )}
+      </div>
+      {/* runs before the banner is drawn, so a finished service never flashes up */}
+      <script is:inline>window.hopeXmas && window.hopeXmas.refresh();</script>
+    </div>
+  )
+}
+
+{showSnow && <canvas class="xmas-snow xmas-only" aria-hidden="true" />}
+
+{
+  /* Only built into the page while the season is on, so when it's switched
+    off or over, the site is left exactly as it was. */
+}
+{christmas.live && <script is:inline set:html={snowJs} />}
+
+<style>
+  /* ── The banner ───────────────────────────────────────────────────── */
+  .xmas-ribbon {
+    position: relative;
+    overflow: hidden;
+    /* EDIT: christmas banner colours — deep winter blue, like the flyer */
+    background:
+      radial-gradient(120% 220% at 50% -60%, rgba(168, 204, 232, 0.22), transparent 60%),
+      linear-gradient(90deg, #102a4f 0%, #1c4473 50%, #102a4f 100%);
+    color: #ffffff;
+    font-family: 'Nunito', 'Century Gothic', sans-serif;
+    padding-top: 15px; /* room for the fairy lights */
+    border-bottom: 1px solid rgba(201, 168, 76, 0.45);
+  }
+
+  /* the fairy-light wire: a gently scalloped line drawn along the top */
+  .xmas-lights {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 18px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='14'%3E%3Cpath d='M0 1.5 Q23 13 46 1.5' fill='none' stroke='%23324b63' stroke-width='1.4'/%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+    background-size: 46px 14px;
+    pointer-events: none;
+  }
+  .xmas-bulb {
+    position: absolute;
+    top: 6px;
+    width: 6px;
+    height: 9px;
+    margin-left: -3px;
+    border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+    background: var(--c);
+    box-shadow:
+      0 0 6px 1px var(--c),
+      0 0 14px 3px color-mix(in srgb, var(--c) 45%, transparent);
+    animation: xmas-twinkle var(--s) ease-in-out var(--d) infinite;
+  }
+  /* the little cap where each bulb meets the wire */
+  .xmas-bulb::before {
+    content: '';
+    position: absolute;
+    left: 1px;
+    top: -2px;
+    width: 4px;
+    height: 3px;
+    border-radius: 1px;
+    background: #4a5d70;
+  }
+  @keyframes xmas-twinkle {
+    0%,
+    100% {
+      opacity: 1;
+      filter: brightness(1.1);
+    }
+    45% {
+      opacity: 0.45;
+      filter: brightness(0.7);
+      box-shadow: 0 0 2px 0 var(--c);
+    }
+  }
+
+  .xmas-ribbon-inner {
+    position: relative;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 9px 24px 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    font-size: 14px;
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  .xmas-ribbon-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #f0dfa0;
+  }
+  .xmas-ribbon-badge svg {
+    display: inline;
+    filter: drop-shadow(0 0 5px rgba(240, 223, 160, 0.9));
+    animation: xmas-star-glint 3.2s ease-in-out infinite;
+  }
+  @keyframes xmas-star-glint {
+    0%,
+    100% {
+      transform: scale(1) rotate(0deg);
+    }
+    50% {
+      transform: scale(1.18) rotate(12deg);
+    }
+  }
+  .xmas-ribbon-title {
+    font-family: 'Dancing Script', 'Brush Script MT', cursive;
+    font-weight: 700;
+    font-size: 21px;
+    line-height: 1;
+  }
+
+  /* only the next service shows; the head script picks it */
+  .xmas-ribbon-event {
+    display: none;
+  }
+  .xmas-ribbon-event:first-child,
+  :global(html.xmas-js) .xmas-ribbon-event.is-current {
+    display: inline;
+  }
+  :global(html.xmas-js) .xmas-ribbon-event:first-child:not(.is-current) {
+    display: none;
+  }
+  .xmas-ribbon-event strong {
+    font-weight: 800;
+  }
+  .xmas-ribbon-sep {
+    margin: 0 6px;
+    color: rgba(240, 223, 160, 0.8);
+  }
+  .xmas-ribbon-when:not(:empty) {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 1px 9px;
+    border-radius: 999px;
+    background: rgba(201, 168, 76, 0.22);
+    border: 1px solid rgba(240, 223, 160, 0.5);
+    color: #f0dfa0;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    vertical-align: 1px;
+  }
+  .xmas-ribbon-after {
+    font-weight: 700;
+  }
+
+  .xmas-ribbon-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #f0dfa0;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(240, 223, 160, 0.4);
+    padding-bottom: 1px;
+    transition:
+      color 0.15s,
+      gap 0.15s;
+  }
+  .xmas-ribbon-link svg {
+    display: inline;
+  }
+  .xmas-ribbon-link:hover,
+  .xmas-ribbon-link:focus-visible {
+    color: #ffffff;
+    gap: 9px;
+  }
+
+  .xmas-snow-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: rgba(255, 255, 255, 0.85);
+    border-radius: 999px;
+    padding: 2px 10px;
+    font: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      border-color 0.15s,
+      background 0.15s;
+  }
+  .xmas-snow-toggle:hover,
+  .xmas-snow-toggle:focus-visible {
+    border-color: rgba(240, 223, 160, 0.8);
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .xmas-snow-toggle[aria-pressed='false'] {
+    opacity: 0.6;
+    text-decoration: line-through;
+  }
+
+  /* ── The snow ─────────────────────────────────────────────────────── */
+  .xmas-snow {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 90; /* under the menu bar (100), over the page */
+  }
+  :global(html.xmas-no-snow) .xmas-snow {
+    display: none;
+  }
+
+  .xmas-ribbon-cover {
+    display: none;
+  }
+
+  @media (max-width: 640px) {
+    .xmas-ribbon-inner {
+      padding: 6px 14px 9px;
+      font-size: 13px;
+      gap: 3px 12px;
+    }
+    /* row 1: "Christmas at Hope" + the snow button; row 2: the next service */
+    .xmas-ribbon-badge {
+      order: 1;
+    }
+    .xmas-snow-toggle {
+      order: 2;
+      position: relative;
+      z-index: 2; /* stays tappable above the banner-wide link */
+      padding: 1px 8px;
+    }
+    .xmas-ribbon-events {
+      order: 3;
+      flex-basis: 100%;
+    }
+    .xmas-ribbon-title {
+      font-size: 19px;
+    }
+    .xmas-ribbon-sep {
+      margin: 0 4px;
+    }
+    .xmas-ribbon-when:not(:empty) {
+      margin-left: 6px;
+      font-size: 10.5px;
+    }
+    .xmas-snow-toggle-text {
+      display: none;
+    }
+    .xmas-ribbon-link {
+      display: none;
+    }
+    .xmas-ribbon-cover {
+      display: block;
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+  }
+
+  /* Reduced motion: the lights glow steadily, the star holds still, and
+     the snow never starts (so its button isn't needed). */
+  @media (prefers-reduced-motion: reduce) {
+    .xmas-bulb,
+    .xmas-ribbon-badge svg {
+      animation: none;
+    }
+    .xmas-snow,
+    .xmas-snow-toggle {
+      display: none;
+    }
+  }
+</style>
