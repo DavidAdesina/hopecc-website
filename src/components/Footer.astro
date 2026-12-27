@@ -18,6 +18,7 @@
 //   • "Staff email" link       → search "EDIT: staff email"
 //   • Copyright line at the
 //     very bottom              → search "EDIT: copyright line"
+//   • "Website by" credit      → search "EDIT: website credit"
 //
 // This file has two parts, in this order:
 //   1. The HTML below   — the words and layout people see on the page
@@ -138,8 +139,13 @@ const missionEnabled = isPageEnabled('mission-overview');
   <!-- EDIT: copyright line — the charity number and website address below.
        The year updates itself automatically, so you don't need to change that. -->
   <div class="footer-bottom">
-    <span>© {new Date().getFullYear()} Hope Community Church · Registered Charity No. 1108872</span>
-    <span>hopecc.org.uk</span>
+    <span>
+      © {new Date().getFullYear()} Hope Community Church · Registered Charity No. 1108872 · hopecc.org.uk
+    </span>
+    {/* EDIT: website credit — who built the site, with a link to their website */}
+    <span class="footer-credit">
+      Website by <a href="https://watlingweb.co.uk/" target="_blank" rel="noopener">Watling Web &amp; Tech</a>
+    </span>
   </div>
 </footer>
 
@@ -269,6 +275,24 @@ const missionEnabled = isPageEnabled('mission-overview');
     font-weight: 600;
     flex-wrap: wrap;
     gap: 8px;
+  }
+
+  /* EDIT: website credit — a little brighter than the copyright line, with a
+     thin gold underline so it reads as a link */
+  .footer-credit {
+    color: rgba(255, 255, 255, 0.65);
+  }
+
+  .footer-credit a {
+    color: #ffffff;
+    text-decoration: underline;
+    text-decoration-color: #c9a84c;
+    text-underline-offset: 3px;
+    transition: color 0.15s;
+  }
+
+  .footer-credit a:hover {
+    color: #f0dfa0;
   }
 
   @media (max-width: 860px) {
