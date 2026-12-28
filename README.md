@@ -1013,10 +1013,32 @@ the site's own domain (no CORS involved):
    token; `github-actions-oidc.tf`'s trust policy only accepts one scoped
    specifically to this exact repo and the `main` branch. No AWS access
    keys are stored as a GitHub secret at all.
-3. `aws s3 sync dist/ s3://hopecc-website-249994635027 --delete`
+3. Upload `dist/` to `s3://hopecc-website-249994635027` with `aws s3 sync`,
+   in three passes: `_astro/` first, then everything else, then a
+   delete-only pass for files no longer in the build. New files are always
+   up before old ones go.
 4. `aws cloudfront create-invalidation` on the one distribution, so
    changes appear immediately rather than waiting for cached copies to
    expire.
+
+**Cache headers:** the invalidation only clears CloudFront's copies, not the
+ones in visitors' browsers. Those are controlled by the `Cache-Control`
+header set during the upload:
+
+| Files | `Cache-Control` | Why |
+| --- | --- | --- |
+| `_astro/*` | `public, max-age=31536000, immutable` | The filename contains a hash of the contents, so a changed file always gets a new name |
+| Everything else (HTML, `/admin`, images, `manifest.json`) | `no-cache` | The name stays the same when the contents change, so the browser checks for a newer copy each time. If nothing changed, it gets a tiny "304 Not Modified" reply and uses the copy it has |
+
+- CloudFront's `CachingOptimized` policy (`cloudfront.tf`) has a minimum
+  cache time of 1 second, so it keeps a `no-cache` file for 1 second and
+  then checks S3 again. `_astro/` files can stay at the edge for up to a
+  year. No Terraform change is needed for either.
+- Every deploy re-uploads every file, because a fresh checkout and build
+  makes them all newer than the copies in S3. A change to these headers
+  therefore reaches the whole site on the next deploy.
+- Keep `--size-only` on the delete pass. Without it, that pass could
+  re-upload files with no `Cache-Control` header.
 
 The deploy role's permissions are scoped to exactly those two actions on
 exactly this bucket and this distribution — nothing broader.

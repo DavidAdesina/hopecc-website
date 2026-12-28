@@ -47,8 +47,26 @@ jobs:
           role-to-assume: arn:aws:iam::249994635027:role/hopecc-website-github-actions-deploy
           aws-region: eu-west-2
 
-      - name: Sync build to S3
-        run: aws s3 sync dist/ s3://hopecc-website-249994635027 --delete
+      # Three passes, in this order, so a page never goes live before the
+      # CSS/JS it points to, and nothing is removed until everything new is
+      # up. Without a Cache-Control header, browsers guess how long to keep
+      # a page and can show an old one for hours after a CMS publish.
+      #
+      # 1. _astro/ filenames contain a hash of their contents, so a given
+      #    name never changes and browsers can keep it for good.
+      - name: Upload hashed assets (cached for a year)
+        run: aws s3 sync dist/_astro/ s3://hopecc-website-249994635027/_astro/ --cache-control "public, max-age=31536000, immutable"
+
+      # 2. Everything else keeps its name when it changes, so browsers must
+      #    check for a newer copy each time (no-cache = "ask first", not
+      #    "never store").
+      - name: Upload everything else (browsers check each time)
+        run: aws s3 sync dist/ s3://hopecc-website-249994635027 --exclude "_astro/*" --cache-control "no-cache"
+
+      # 3. Deletes only. --size-only stops this pass re-uploading any file
+      #    from 1 and 2, which would strip its Cache-Control header.
+      - name: Remove old files
+        run: aws s3 sync dist/ s3://hopecc-website-249994635027 --size-only --delete
 
       - name: Invalidate CloudFront cache
         run: aws cloudfront create-invalidation --distribution-id E26BTS9MBN5LNH --paths "/*"
