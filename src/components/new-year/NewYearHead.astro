@@ -1,0 +1,33 @@
+---
+// src/components/new-year/NewYearHead.astro — Hope Community Church
+// ─────────────────────────────────────────────────────────────────────────
+// WHAT THIS FILE DOES
+//   The <head> half of the New Year look (Layout.astro includes it once).
+//   While it's on, it runs a tiny script BEFORE the page is drawn that checks
+//   the time and marks the page "before" midnight, "after" midnight, or
+//   "off" — so the countdown, the greeting and the return to normal all
+//   happen by themselves, without anyone rebuilding the site.
+//   Everything New Year starts hidden and only that script reveals it, so
+//   if anything goes wrong visitors simply get the normal website.
+//   When it's switched off or over, this outputs nothing at all.
+//
+//   Nothing to edit here — change dates and wording in /admin under
+//   "New Year" (or src/data/new-year.json).
+// ─────────────────────────────────────────────────────────────────────────
+import { newYear } from '../../lib/new-year.js';
+import headJs from './new-year-head.js?raw';
+import css from './new-year.css?raw';
+
+const headScript = newYear.live
+  ? `var nyFrom = ${newYear.fromMs}, nyMidnight = ${newYear.midnightMs}, nyUntil = ${newYear.untilMs};\n${headJs}`
+  : '';
+---
+
+{
+  newYear.live && (
+    <>
+      <style is:inline set:html={css} />
+      <script is:inline set:html={headScript} />
+    </>
+  )
+}

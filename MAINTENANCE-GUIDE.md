@@ -473,6 +473,55 @@ A few things worth knowing:
   by any of this — if a Christmas service replaces it, mention that in the
   service's description.
 
+### 17. New Year (the countdown, greeting and prayer)
+
+After Christmas, the top of the homepage can turn into a New Year scene: a
+night sky above the clouds, with the new year rising out of them and a
+countdown underneath. At midnight on New Year's Eve the sun comes up, the
+countdown goes, and the greeting and a prayer appear. The other pages get a
+slim strip under the menu bar that links to it. The normal homepage carries
+on underneath, unchanged.
+
+**It switches itself on and off.** You don't need to remember to do
+anything:
+
+- it appears at the start of the **"Show from"** day;
+- at midnight, UK time, the countdown changes into the greeting and prayer;
+- on the **"Show until"** date it all disappears, and the site looks
+  exactly as it did before.
+
+**To change the wording, the prayer or the dates**, go to `/admin` and open
+**"New Year"**. Change it, press **Publish**, and the site updates in about
+a minute. In the prayer and the verses, each line you type is a line on the
+page. (Or edit `src/data/new-year.json` by hand.)
+
+**To take it all down early**, untick **"Switched on"** in that screen and
+press **Publish**.
+
+**To see it before the day**, go to one of these addresses. Only you will
+see it:
+
+- `hopecc.org.uk/?new-year=countdown` — the countdown
+- `hopecc.org.uk/?new-year=midnight` — the last 15 seconds, then midnight
+- `hopecc.org.uk/?new-year=prayer` — the greeting and prayer
+
+**Next New Year:** open the same screen, change **"The new year"** and the
+two dates, read through the prayer (it mentions the year), make sure
+**"Switched on"** is ticked, and publish. The big numbers draw themselves,
+so there's no picture to replace.
+
+A few things worth knowing:
+
+- The countdown goes by the clock on each person's own phone or computer.
+  If you're showing it on the big screen in church, check that computer's
+  clock is right first.
+- Try to have Christmas finish on the day New Year starts. If the dates
+  overlap, New Year shows and Christmas is hidden.
+- Anyone whose phone or computer asks for "reduce motion" sees a still
+  picture instead, and so do very old phones.
+- The year next to the © at the bottom of every page doesn't change at
+  midnight. It catches up the next time anyone publishes a change.
+
 ---
 
 ## A note on switching whole pages on or off
@@ -743,6 +792,7 @@ so they can report it to NetNerd.
 | Facebook/YouTube links                | `Footer.astro`, `contact.astro`, `whats-on.astro`, `watch-listen.astro` |
 | Room hire checklist                   | `contact.astro`                                                 |
 | Christmas banner, snow and the "Christmas at Hope" section | `/admin` → **"Christmas at Hope"** (or `src/data/christmas.json`); it switches itself off after the "Show until" date — see "16." above |
+| New Year countdown, greeting and prayer | `/admin` → **"New Year"** (or `src/data/new-year.json`); it switches itself off on the "Show until" date — see "17." above |
 | Events on the What's On calendar      | Not a website edit — add them in the `diary@hopecc.org.uk` Google Calendar; see "15." above |
 | Contact page's Bible verse             | `contact.astro` — search `EDIT: verse line`                    |
 | Mission page wing labels (India/Romania) | `MissionAtmosphere.astro` — search `EDIT: wing text`          |

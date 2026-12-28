@@ -25,5 +25,13 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
+    build: {
+      // The oldest browsers the CSS has to work in (roughly 2020 onwards).
+      // Without this line the build assumes brand-new browsers only: it
+      // strips the -webkit- versions of rules and rewrites `max-width`
+      // media queries in a newer form, and older phones then get the
+      // desktop menu and solid pale blocks in place of the hero words.
+      cssTarget: ['chrome87', 'edge88', 'firefox78', 'safari14', 'ios14'],
+    },
   },
 });

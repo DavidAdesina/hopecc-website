@@ -1,0 +1,38 @@
+---
+// src/components/new-year/NewYearSiteLayer.astro — Hope Community Church
+// ─────────────────────────────────────────────────────────────────────────
+// WHAT THIS FILE DOES
+//   The slim New Year strip under the menu bar on every page except the
+//   homepage (which has the full scene instead) and the Safeguarding and
+//   Privacy pages (where it wouldn't be fitting). Before midnight it says how
+//   long is left and links to the countdown; afterwards it gives the greeting
+//   and links to the prayer. The gold line along its bottom edge fills up as
+//   the new year gets closer.
+//   Wording and dates live in /admin under "New Year"; nothing to edit here.
+// ─────────────────────────────────────────────────────────────────────────
+import { newYear } from '../../lib/new-year.js';
+import stripJs from './new-year-strip.js?raw';
+
+const path = Astro.url.pathname;
+// EDIT: new year strip — pages where it doesn't show
+const quiet = ['/safeguarding', '/privacy-policy'].some((p) => path.startsWith(p));
+const show = newYear.live && path !== '/' && !quiet;
+---
+
+{
+  show && (
+    <div class="ny-strip ny-only" role="region" aria-label="New Year">
+      <p class="ny-before">
+        {newYear.year} begins in <strong data-ny-left>a few days</strong>
+        <a href="/#new-year">See the countdown</a>
+      </p>
+      <p class="ny-after">
+        {newYear.greeting}, and welcome to {newYear.year}
+        <a href="/#new-year">
+          {newYear.prayer.length > 0 ? 'Read our prayer' : 'See the greeting'}
+        </a>
+      </p>
+      <script is:inline set:html={stripJs} />
+    </div>
+  )
+}
