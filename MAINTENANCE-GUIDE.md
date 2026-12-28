@@ -517,8 +517,7 @@ A few things worth knowing:
   clock is right first.
 - Try to have Christmas finish on the day New Year starts. If the dates
   overlap, New Year shows and Christmas is hidden.
-- Visitors can stop the movement with the **"Pause animation"** button.
-  Anyone whose phone or computer asks for "reduce motion" sees a still
+- Anyone whose phone or computer asks for "reduce motion" sees a still
   picture instead, and so do very old phones.
 - The year next to the © at the bottom of every page doesn't change at
   midnight. It catches up the next time anyone publishes a change.

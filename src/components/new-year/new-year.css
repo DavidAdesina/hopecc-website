@@ -335,9 +335,6 @@ html[data-new-year='after'] .xmas-only {
   margin-left: 4px;
   vertical-align: -2px;
 }
-.ny-buttons {
-  display: flex;
-}
 .ny-button {
   min-height: 40px;
   margin: 6px 5px;
@@ -440,12 +437,6 @@ html[data-new-year='after'] .xmas-only {
 .is-dawning .ny-last {
   animation-delay: calc(var(--ny-wait, 0ms) + var(--ny-first, 1.7s) + 1.7s + var(--i) * 0.62s);
 }
-.ny-scene.is-paused .ny-after,
-.ny-scene.is-paused .ny-prayer > *,
-.ny-scene.is-paused .ny-last,
-.ny-scene.is-paused .ny-final {
-  animation: none;
-}
 @keyframes ny-appear {
   from {
     opacity: 0;
@@ -514,10 +505,6 @@ html[data-new-year='after'] .ny-year path {
 html[data-new-year='after'] .ny-year .ny-thread {
   stroke: #a87a26;
 }
-/* nothing moves here, so there's nothing to pause */
-.is-flat .ny-pause {
-  display: none;
-}
 /* plain text, if even that drawing isn't there */
 .is-flat .ny-year span:first-child {
   position: static;
@@ -578,7 +565,7 @@ html[data-new-year='after'] .ny-year .ny-thread {
   .is-flat.is-dawning .ny-year::after {
     opacity: 1;
   }
-  .ny-scene .ny-buttons {
+  .ny-scene .ny-button {
     display: none;
   }
 }

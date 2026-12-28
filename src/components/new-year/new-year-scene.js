@@ -836,7 +836,7 @@
   var live = false;
 
   function holdStill() {
-    return reduce.matches || !!ny.paused || !!pace.tooSlow;
+    return reduce.matches || !!pace.tooSlow;
   }
 
   // Times the frames for a second or so. If they're late, the picture is drawn
