@@ -1,0 +1,144 @@
+---
+// src/components/new-year/NewYearFeature.astro — Hope Community Church
+// ─────────────────────────────────────────────────────────────────────────
+// WHAT THIS FILE DOES
+//   The New Year scene at the very top of the homepage. The normal homepage
+//   carries on, unchanged, underneath it.
+//     • Before midnight on New Year's Eve: night above the clouds, with the
+//       new year half-risen on the horizon and a countdown. The numerals
+//       climb, and the line inside them fills with light, as midnight nears.
+//     • At midnight: the sun comes up behind the year, and the countdown
+//       gives way to the greeting and the prayer.
+//     • From "showUntil" (4 January): it's gone.
+//
+//   The numerals finish the sentence on purpose: "Happy New Year, and welcome
+//   to 2027" and "2027 begins in 3 days".
+//
+// TO CHANGE ANYTHING IN IT
+//   Words and dates come from /admin → "New Year" (src/data/new-year.json).
+//   To see a moment early, add ?new-year=countdown, ?new-year=midnight or
+//   ?new-year=prayer to the end of the homepage address.
+//   Anyone whose device asks for reduced motion sees a still version.
+// ─────────────────────────────────────────────────────────────────────────
+import { newYear } from '../../lib/new-year.js';
+import countdownJs from './new-year-countdown.js?raw';
+import sceneJs from './new-year-scene.js?raw';
+import clouds from './cloud-sea.webp?url';
+// the still version's two pictures — only downloaded where they're needed
+import night from './still-night.webp?url';
+import dawn from './still-dawn.webp?url';
+---
+
+{
+  newYear.live && (
+    <section
+      class="ny-scene ny-only"
+      id="new-year"
+      aria-labelledby="ny-heading"
+      data-year={newYear.year}
+      data-greeting={newYear.greeting}
+      style={`--ny-night:url(${night});--ny-dawn:url(${dawn})`}
+    >
+      <div class="ny-stage" aria-hidden="true">
+        <canvas class="ny-canvas" data-clouds={clouds} />
+      </div>
+
+      <div class="ny-inner">
+        <h2 class="ny-title" id="ny-heading">
+          <span class="ny-before">{newYear.countdownTitle}</span>
+          <span class="ny-after">
+            {newYear.greeting}
+            <span class="ny-welcome">and welcome to</span>
+          </span>
+        </h2>
+
+        {/* the numerals are drawn by the scene; this holds their place, and
+            is the year itself for screen readers and the still version */}
+        <p class="ny-year">
+          <span>{newYear.year}</span>
+        </p>
+
+        <div class="ny-before">
+          <div class="ny-clock" role="timer" data-ny="clock">
+            <p class="ny-begins">begins in</p>
+            <div class="ny-units">
+              {[
+                ['days', 'hours'],
+                ['minutes', 'seconds'],
+              ].map((pair) => (
+                <div class="ny-pair">
+                  {pair.map((unit) => (
+                    <p class="ny-unit">
+                      <b data-ny={unit}>0</b>
+                      <span>{unit}</span>
+                    </p>
+                  ))}
+                </div>
+              ))}
+            </div>
+            <p class="ny-final" data-ny="final" />
+          </div>
+          {newYear.countdownVerse.length > 0 && (
+            <p class="ny-verse">
+              {newYear.countdownVerse.map((line) => (
+                <span>{line} </span>
+              ))}
+              {newYear.countdownVerseRef && <cite>{newYear.countdownVerseRef}</cite>}
+            </p>
+          )}
+        </div>
+
+        <div class="ny-after">
+          {newYear.prayer.length > 0 && (
+            <div class="ny-prayer">
+              {newYear.prayerTitle && <h3 style="--i:0">{newYear.prayerTitle}</h3>}
+              {newYear.prayer.map((line, i) => (
+                <p style={`--i:${i + 1}`}>{line}</p>
+              ))}
+            </div>
+          )}
+          {newYear.verse.length > 0 && (
+            <p class="ny-verse ny-last" style={`--i:${newYear.prayer.length + 2}`}>
+              {newYear.verse.map((line) => (
+                <span>{line} </span>
+              ))}
+              {newYear.verseRef && <cite>{newYear.verseRef}</cite>}
+            </p>
+          )}
+        </div>
+
+        <div class="ny-foot">
+          <a href="#homepage" class="ny-on">
+            Continue to the website
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 5v14M5 12l7 7 7-7" />
+            </svg>
+          </a>
+          <span class="ny-buttons">
+            <button type="button" class="ny-button ny-after" data-ny="again">
+              Play it again
+            </button>
+            <button type="button" class="ny-button ny-pause" data-ny="pause">
+              <span data-ny="pause-text">Pause animation</span>
+            </button>
+          </span>
+        </div>
+      </div>
+      <p class="ny-hidden" role="status" data-ny="said" />
+      <span class="ny-end" id="homepage" />
+
+      <script is:inline set:html={countdownJs} />
+      <script is:inline set:html={sceneJs} />
+    </section>
+  )
+}

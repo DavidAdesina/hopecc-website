@@ -168,6 +168,8 @@ hopecc-website/
     ├── components/
     │   ├── christmas/           The seasonal Christmas look — see
     │   │                        "Christmas season" below
+    │   ├── new-year/            The New Year countdown, greeting and
+    │   │                        prayer — see "New Year season" below
     │   ├── Navbar.astro         Site header/navigation, used on every page
     │   ├── Footer.astro         Site footer, used on every page
     │   ├── HeroFlame.astro      The church's flame logo, animated; used on
@@ -488,6 +490,75 @@ collection at the end of `public/admin/config.yml`.
 
 ---
 
+## New Year season
+
+Added in December 2026 at the church's request: a temporary, self-expiring
+New Year look that takes over from Christmas. Built so it can be reused
+every year by editing `src/data/new-year.json` (Decap: **"New Year"**),
+with no code changes.
+
+**What it adds while it's on:**
+
+- **Homepage** (`NewYearFeature.astro`, above the normal hero, which is
+  untouched): the year standing in a sea of clouds, with a countdown to
+  midnight UK time. At midnight the sun comes up behind the numerals, wings
+  of light open (Psalm 91:4), and the countdown gives way to the greeting
+  and then the prayer, line by line.
+- **Every other page** except `/safeguarding` and `/privacy-policy`
+  (`NewYearSiteLayer.astro`): a slim strip under the navbar saying how long
+  is left, then the greeting, with a link to the homepage scene.
+
+**How it switches itself — no rebuild needed.** The same idea as Christmas:
+
+- `src/lib/new-year.js` turns the JSON into three exact moments:
+  `showFrom`, midnight on 1 January of `year`, and `showUntil`.
+- `new-year-head.js` (inline in `<head>`, before first paint) sets
+  `<html data-new-year="off|before|after">` and checks again every second,
+  and whenever a phone wakes up or the Back button is used. CSS shows only
+  what matches.
+- The first build after `showUntil` (or with `enabled: false`) leaves every
+  trace of it out of the pages.
+- It fails *closed* throughout: a bad date leaves it out of the build with a
+  warning, and the homepage section stays hidden until its countdown script
+  has run without a hitch.
+- If its dates ever overlap with Christmas, New Year wins. For 2026 the
+  Christmas `showUntil` was also brought forward, from 6 January to 28
+  December.
+
+**To see any moment early**, add one of these to the homepage address. It
+only affects your own view, and works until `showUntil`:
+`?new-year=countdown`, `?new-year=midnight` (starts 15 seconds before),
+`?new-year=prayer`, `?new-year=off`.
+
+**The moving picture** (`new-year-scene.js`) is plain WebGL with no added
+library, and every word is ordinary page text on top of it. The numerals are
+drawn from a table of pen strokes in the style of the HOPE logo, so any year
+works. The clouds are one 67 KB image, `cloud-sea.webp`. It isn't a normal
+photo: its colour channels hold light and solidity, so the same image can be
+lit as night or as dawn.
+
+**When a device can't keep up**, it steps down by itself: first coarser
+detail, then a picture that holds still. If there's no WebGL, the clouds
+don't load, the graphics chip is taken away, or the first frame comes out
+wrong, it uses two ready-made stills instead (`still-night.webp`,
+`still-dawn.webp`). "Reduce motion" gets a still picture from the start.
+With JavaScript off, visitors get the normal homepage.
+
+**How it was checked:** in headless Chromium (current, and 96 from 2021),
+WebKit (current, and 16.4, to match an iPhone 8 Plus on iOS 16) and Firefox,
+at 21 screen sizes from 320px to 3440px; with a faked clock through midnight
+and through 4 January; with each failure above simulated; with the site on
+4 January compared pixel by pixel against the version before (identical);
+and by publishing through the Decap form locally. Not on physical phones.
+
+**To remove it for good** (rather than leave it for next year): delete
+`src/components/new-year/`, `src/lib/new-year.js` and
+`src/data/new-year.json`, the New Year imports and tags in `Layout.astro`
+and `index.astro` (search `EDIT: new year`), and the `new_year` collection
+at the end of `public/admin/config.yml`.
+
+---
+
 ## Site logo
 
 The logo in the menu bar and the footer is **Julia's white "HOPE Community
@@ -710,6 +781,17 @@ get fixed on the same timeline.
 `site` **must** stay set to `https://hopecc.org.uk`. `Astro.site` (used for
 canonical URLs and Open Graph tags in `Layout.astro`) depends on it — removing
 or leaving it blank throws `TypeError: Invalid URL` at build time.
+
+### `cssTarget` (older phones and computers)
+
+`vite.build.cssTarget` lists the oldest browsers the CSS has to work in,
+roughly 2020 onwards. Please keep it. Without it the build assumes brand-new
+browsers only: it strips the `-webkit-` versions of rules and rewrites
+`max-width` media queries in a newer form that older browsers ignore. Until
+it was added in December 2026, phones that hadn't been updated since about
+2022–23 got the desktop menu on a small screen, and solid pale blocks in
+place of the homepage hero's words. Up-to-date browsers look exactly the
+same with or without it (compared pixel by pixel on every page).
 
 ### `/admin` redirect (dev-server workaround)
 
@@ -1128,6 +1210,7 @@ threat model here ever tightens further.
 | `mission-stats.json` | `MissionOverviewContent.astro` (overview cards) + `MissionIndiaContent.astro` + `MissionRomaniaContent.astro` | Headline numbers — same drift-prevention benefit as `services.json`. Each stat has a `showOnOverview` flag controlling whether it appears on the summary card |
 | `prayer-points.json` | `MissionIndiaContent.astro` + `MissionRomaniaContent.astro` | "How to Pray" lists |
 | `christmas.json` | Everything in `src/components/christmas/` and `src/pages/christmas/[slug].ics.js` (via `src/lib/christmas.js`) | The seasonal Christmas look: on/off, `showFrom`/`showUntil` dates, the services, wording and flyer — see [Christmas season](#christmas-season) |
+| `new-year.json` | Everything in `src/components/new-year/` (via `src/lib/new-year.js`) | The New Year look: on/off, the year, `showFrom`/`showUntil` dates, the greeting, prayer and verses — see [New Year season](#new-year-season) |
 | `page-visibility.json` | `mission.astro`, `mission/india.astro`, `mission/romania.astro`, `Navbar.astro`, `Footer.astro` (via `src/lib/page-visibility.js`) | On/off state + optional custom message per toggleable page — see [Mission on/off toggle](#mission-onoff-toggle) above |
 
 One small content fix made during this migration: the India "baptisms" stat
@@ -1383,6 +1466,7 @@ above):
 | 16 Oct 2026 | New logo: Julia's white "HOPE Community Church" wordmark (no flame) in the menu bar and footer, traced to `public/images/hope-logo-white.svg` and sized for computers and phones (`baa11c2`). Stale logo comments in `HeroFlame.astro` / `Layout.astro` corrected, docs updated | ✅ Done — see [Site logo](#site-logo) above. Tab icons and share image deliberately still use the flame |
 | 16 Oct 2026 | Docs audit: `README.md`, `MAINTENANCE-GUIDE.md` and code comments checked line by line against the code; corrections made, and five doubled page titles fixed | ✅ Done — see Resolved and Follow-ups 2, 8 and 12–14 above |
 | 7 Dec 2026 | Christmas at Hope: seasonal banner with fairy lights, snow, and a "Christmas at Hope" section (countdown, services with "Add to calendar", the flyer) on the homepage and What's On; editable in `/admin`, and switches itself off after `showUntil` | ✅ Done — see [Christmas season](#christmas-season) above |
+| 28 Dec 2026 | New Year: a countdown at the top of the homepage that turns into a greeting and prayer at midnight, and a slim strip on the other pages; editable in `/admin`, and gone again on 4 January. Also fixed the menu and homepage hero on older phones (`cssTarget`) | ✅ Done — see [New Year season](#new-year-season) and [`cssTarget`](#csstarget-older-phones-and-computers) above |
 
 ---
 

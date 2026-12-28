@@ -35,6 +35,7 @@
 import Layout from '../layouts/Layout.astro';
 import servicesData from '../data/services.json';
 import ChristmasFeature from '../components/christmas/ChristmasFeature.astro';
+import NewYearFeature from '../components/new-year/NewYearFeature.astro';
 const services = servicesData.services;
 
 // Pull just the two time values this page needs — labels below stay
@@ -60,6 +61,10 @@ const sundayEveningTime = sundayEvening?.shortTime ?? 'See What’s On for times
   title="Welcome"
   description="Hope Community Church in Hinckley — a warm, welcoming church family. Sunday service at 10:30 am. Christ centred, People focused."
 >
+  {/* EDIT: new year — the countdown, then the greeting and prayer. It shows
+      only during the dates set in /admin ("New Year") and hides itself after. */}
+  <NewYearFeature />
+
   <!-- ============================================================
        HERO
        EDIT: hero text — the heading and text below

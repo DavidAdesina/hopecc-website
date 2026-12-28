@@ -6,6 +6,10 @@ import Footer from '../components/Footer.astro';
 // Switches itself on and off by date; see src/data/christmas.json.
 import ChristmasHead from '../components/christmas/ChristmasHead.astro';
 import ChristmasSiteLayer from '../components/christmas/ChristmasSiteLayer.astro';
+// EDIT: new year — the countdown, greeting and prayer. Switches itself on and
+// off by date; see src/data/new-year.json.
+import NewYearHead from '../components/new-year/NewYearHead.astro';
+import NewYearSiteLayer from '../components/new-year/NewYearSiteLayer.astro';
 import '../styles/global.css';
 
 interface Props {
@@ -85,6 +89,7 @@ const ogImage = 'https://d3jmbi4qqbxnbe.cloudfront.net/images/og-home.jpg';
       rel="stylesheet"
     />
     <ChristmasHead />
+    <NewYearHead />
 
     <!-- Cloudflare Web Analytics -->
     <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9a982ea96405442588d77242d40c4466"}'></script>
@@ -94,6 +99,7 @@ const ogImage = 'https://d3jmbi4qqbxnbe.cloudfront.net/images/og-home.jpg';
   <body>
     <Navbar />
     <ChristmasSiteLayer />
+    <NewYearSiteLayer />
     <main>
       <slot />
     </main>

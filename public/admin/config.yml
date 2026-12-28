@@ -4,7 +4,8 @@
 # editable here: service times, activity cards, gallery/carousel photos,
 # mission stats, and prayer points — plus, since Sept 2026, the
 # "Show/Hide Pages" switches (page_visibility), and since Dec 2026 the
-# seasonal "Christmas at Hope" settings (christmas, at the bottom). Everything
+# seasonal "Christmas at Hope" and "New Year" settings (christmas and
+# new_year, at the bottom). Everything
 # else (hero text, contact details, page copy, form fields, etc.) stays a
 # direct code edit via the EDIT: comment convention — see
 # MAINTENANCE-GUIDE.md.
@@ -393,3 +394,98 @@ collections:
               default: true,
               hint: 'Untick to turn the snow off for everyone. (Visitors can also switch it off for themselves with the ❄ button on the banner.)',
             }
+
+  # Added December 2026. One file, src/data/new-year.json, read only by
+  # src/lib/new-year.js. Dates are UK time. At midnight on New Year's Eve the
+  # countdown turns into the greeting and prayer by itself, and on "showUntil"
+  # it all disappears by itself — see that file's header comment.
+  - name: new_year
+    label: 'New Year'
+    description: 'The New Year countdown at the top of the homepage, which turns into the greeting and prayer at midnight on New Year''s Eve, and the slim strip on the other pages. It appears and disappears BY ITSELF between the two dates below — nobody has to remember to take it down. Next time: change the year and the two dates, read through the prayer, and it will come back on its own.'
+    files:
+      - name: new_year
+        label: 'New Year countdown, greeting and prayer'
+        file: src/data/new-year.json
+        fields:
+          - {
+              label: 'Switched on',
+              name: 'enabled',
+              widget: boolean,
+              default: true,
+              hint: 'Untick to take everything New Year off the website straight away (about a minute after you press Publish). Leave it ticked to let the dates below do the work.',
+            }
+          - {
+              label: 'The new year',
+              name: 'year',
+              widget: number,
+              value_type: int,
+              min: 2027,
+              max: 2100,
+              step: 1,
+              hint: 'The year being welcomed in. The countdown runs to midnight at the start of it.',
+            }
+          - {
+              label: 'Show from',
+              name: 'showFrom',
+              widget: datetime,
+              format: 'YYYY-MM-DD',
+              date_format: 'D MMMM YYYY',
+              time_format: false,
+              hint: 'The countdown appears at the start of this day. It has to be in December or November, before the new year begins.',
+            }
+          - {
+              label: 'Show until',
+              name: 'showUntil',
+              widget: datetime,
+              format: 'YYYY-MM-DD',
+              date_format: 'D MMMM YYYY',
+              time_format: false,
+              hint: 'Everything New Year disappears at the START of this day (so 4 January means it shows up to the end of 3 January). It has to be after 1 January.',
+            }
+          - {
+              label: 'Heading during the countdown',
+              name: 'countdownTitle',
+              widget: string,
+              default: 'A new year is dawning',
+            }
+          - {
+              label: 'Bible verse during the countdown',
+              name: 'countdownVerse',
+              widget: text,
+              required: false,
+              hint: 'Each line you type is a line on the page. Leave blank for no verse.',
+            }
+          - {
+              label: 'Reference for that verse',
+              name: 'countdownVerseRef',
+              widget: string,
+              required: false,
+            }
+          - {
+              label: 'Greeting at midnight',
+              name: 'greeting',
+              widget: string,
+              default: 'Happy New Year',
+              hint: 'The website adds "and welcome to 2027" (or whichever year it is) by itself.',
+            }
+          - {
+              label: 'Heading above the prayer',
+              name: 'prayerTitle',
+              widget: string,
+              required: false,
+            }
+          - {
+              label: 'Prayer',
+              name: 'prayer',
+              widget: text,
+              required: false,
+              hint: 'Each line you type is a line on the page. Lines of about 40 letters or fewer look best on phones. If the prayer names the year, remember to change it next time.',
+            }
+          - {
+              label: 'Bible verse under the prayer',
+              name: 'verse',
+              widget: text,
+              required: false,
+              hint: 'Each line you type is a line on the page. Leave blank for no verse.',
+            }
+          - { label: 'Reference for that verse', name: 'verseRef', widget: string, required: false }
