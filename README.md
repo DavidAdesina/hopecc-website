@@ -982,14 +982,16 @@ modules/workspaces — this project is small enough that the extra structure
 would just be overhead). **Nobody but the person applying it has AWS
 credentials configured** — changes are written here, reviewed, then applied
 by hand, one resource group at a time, with the plan output checked before
-every apply. There's no remote state backend either (state is local);
-worth moving to an S3 backend if a second person ever needs to run
-`terraform apply`.
+every apply. Terraform's state is kept in its own private S3 bucket
+(`state.tf`), with every earlier version saved. To run Terraform from a new
+machine, set up the AWS CLI's `default` profile there, then run
+`terraform init` in `terraform/`.
 
 | File | What it defines |
 |------|------------------|
 | `versions.tf` | Pins the Terraform CLI and AWS/archive provider versions |
 | `providers.tf` | The AWS provider (`eu-west-2`) plus an aliased `us-east-1` one, required only because CloudFront certificates must be requested there |
+| `state.tf` | Where Terraform keeps its own state: a private, versioned S3 bucket, and the backend setting that points at it |
 | `variables.tf` | Every configurable value — domain name, budget threshold, GitHub repo, etc. |
 | `outputs.tf` | Values printed after `apply`: ACM's DNS validation records, CloudFront's own domain, the IAM sign-in URL, the contact form's direct test URL, the Decap OAuth `base_url`, the GitHub Actions role ARN, and the Route 53 nameservers |
 | `s3.tf` | The private site bucket, fully public-access-blocked, encrypted at rest, readable only by this CloudFront distribution |
@@ -1013,6 +1015,7 @@ here for reference:
 |----------|-----------|
 | Site bucket | `hopecc-website-249994635027` |
 | Sandbox bucket | `hopecc-website-sandbox-249994635027` |
+| Terraform state bucket | `hopecc-website-tfstate-249994635027` |
 | CloudFront distribution | `E26BTS9MBN5LNH` (`d3jmbi4qqbxnbe.cloudfront.net`) |
 | CloudFront OAC | `E2Q0CFO958IOWX` |
 | ACM certificate | `us-east-1`, covers `hopecc.org.uk` + `www.hopecc.org.uk` |
@@ -1382,8 +1385,7 @@ breaking anything today.
    could still flood `info@` with submissions. A `default_route_settings`
    throttle on `aws_apigatewayv2_stage.default` (e.g. a small burst and a
    few requests per second) costs nothing.
-5. **Protect the Terraform that can't be easily rebuilt.** State is local on
-   one machine — keep a dated backup, or move it to an S3 backend. Add
+5. **Protect the Terraform that can't be easily rebuilt.** Add
    `lifecycle { prevent_destroy = true }` to the Route 53 zone, the mail /
    MX / SPF / DKIM records, the ACM certificate, the site bucket and the
    distribution — a no-change plan that makes an accidental destroy
